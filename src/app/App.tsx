@@ -40,7 +40,7 @@ function Navigation() {
         <NavLink to="/" end>Karte</NavLink>
         <NavLink to="/melden">Melden</NavLink>
         <NavLink to="/bilderkennung">Bilderkennung</NavLink>
-        <NavLink to="/admin">Prüfung</NavLink>
+        <NavLink to="/admin">Lagebild</NavLink>
         {session ? <button className="nav-button" onClick={signOut}>Abmelden</button> :
           session === null && <NavLink to="/anmelden">Anmelden</NavLink>}
       </nav>

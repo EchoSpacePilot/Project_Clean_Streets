@@ -9,11 +9,15 @@ The React and TypeScript app uses Vite and plain CSS. The public map uses Leafle
 | `src/app/` | Navigation, routes, and session handling |
 | `src/features/map/` | Public map, open cleanup list, and approved count |
 | `src/features/cleanups/` | Reporting, joining, private evidence, and submission |
-| `src/features/review/` | Reviewer dashboard under `/admin` |
+| `src/features/review/` | Operations overview and reviewer dashboard under `/admin` |
 | `src/features/litter-detection/` | Browser-based multi-object detection |
 | `src/lib/supabase/` | Typed client and database contract |
 | `supabase/migrations/` | Schema, permissions, workflow functions, and Storage policies |
 | `supabase/tests/` | Database and access checks |
+
+## Operations overview
+
+The reviewer dashboard at `/admin` shows all cleanup pins on a shared map. Status cards filter both the map and the list. Selecting a pin or list entry opens the same cleanup details. The count available to the signed-in reviewer and the actions on each submission come from the authorized review queue. Refresh the overview to pick up changes made by other users.
 
 ## Records and permissions
 

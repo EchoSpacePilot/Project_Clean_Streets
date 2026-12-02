@@ -1,16 +1,17 @@
 import { useEffect, useRef } from 'react'
-import { circleMarker, layerGroup, map, tileLayer, type Map as LeafletMap } from 'leaflet'
+import { circleMarker, layerGroup, map, tileLayer, type CircleMarker, type Map as LeafletMap } from 'leaflet'
 import type { CleanupPin } from '../../lib/supabase/models'
 import { statusLabel } from '../cleanups/api'
 import 'leaflet/dist/leaflet.css'
 
 export type Point = { latitude: number; longitude: number }
 const center: Point = { latitude: 50.7753, longitude: 6.0839 }
-const colors = { open: '#9a4115', pending_review: '#5d4dab', changes_requested: '#7d5271', approved: '#207348', rejected: '#60666c' }
+export const pinColors = { open: '#9a4115', pending_review: '#5d4dab', changes_requested: '#7d5271', approved: '#207348', rejected: '#60666c' }
 
-export function CleanupMap({ pins, position, onPick, onSelect }: {
+export function CleanupMap({ pins, position, selected, onPick, onSelect }: {
   pins: CleanupPin[]
   position?: Point
+  selected?: CleanupPin
   onPick?: (point: Point) => void
   onSelect?: (pin: CleanupPin) => void
 }) {
@@ -33,14 +34,23 @@ export function CleanupMap({ pins, position, onPick, onSelect }: {
     const current = instance.current
     if (!current) return
     const markers = layerGroup().addTo(current)
+    let selectedMarker: CircleMarker | undefined
     for (const pin of pins) {
+      const active = pin.id === selected?.id
       const marker = circleMarker([pin.latitude, pin.longitude], {
-        radius: 8, color: '#fff', weight: 2, fillColor: colors[pin.status], fillOpacity: 1,
+        radius: active ? 12 : 8, color: active ? '#172d24' : '#fff', weight: active ? 3 : 2,
+        fillColor: pinColors[pin.status], fillOpacity: 1,
       }).addTo(markers).bindTooltip(statusLabel[pin.status])
+      if (active) selectedMarker = marker
       if (onSelect) marker.on('click', () => onSelect(pin))
     }
+    selectedMarker?.bringToFront()
     return () => { markers.remove() }
-  }, [pins, onSelect])
+  }, [pins, selected?.id, onSelect])
+
+  useEffect(() => {
+    if (selected) instance.current?.panInside([selected.latitude, selected.longitude], { padding: [24, 24] })
+  }, [selected])
 
   useEffect(() => {
     const current = instance.current
