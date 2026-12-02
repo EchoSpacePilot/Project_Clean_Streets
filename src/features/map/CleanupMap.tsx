@@ -1,0 +1,66 @@
+import { useEffect, useRef } from 'react'
+import { circleMarker, layerGroup, map, tileLayer, type Map as LeafletMap } from 'leaflet'
+import type { CleanupPin } from '../../lib/supabase/models'
+import { statusLabel } from '../cleanups/api'
+import 'leaflet/dist/leaflet.css'
+
+export type Point = { latitude: number; longitude: number }
+const center: Point = { latitude: 50.7753, longitude: 6.0839 }
+const colors = { open: '#9a4115', pending_review: '#5d4dab', changes_requested: '#7d5271', approved: '#207348', rejected: '#60666c' }
+
+export function CleanupMap({ pins, position, onPick, onSelect }: {
+  pins: CleanupPin[]
+  position?: Point
+  onPick?: (point: Point) => void
+  onSelect?: (pin: CleanupPin) => void
+}) {
+  const container = useRef<HTMLDivElement>(null)
+  const instance = useRef<LeafletMap | null>(null)
+
+  useEffect(() => {
+    if (!container.current) return
+    const current = map(container.current, { scrollWheelZoom: false })
+      .setView([center.latitude, center.longitude], 13)
+    tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(current)
+    instance.current = current
+    return () => { current.remove(); instance.current = null }
+  }, [])
+
+  useEffect(() => {
+    const current = instance.current
+    if (!current) return
+    const markers = layerGroup().addTo(current)
+    for (const pin of pins) {
+      const marker = circleMarker([pin.latitude, pin.longitude], {
+        radius: 8, color: '#fff', weight: 2, fillColor: colors[pin.status], fillOpacity: 1,
+      }).addTo(markers).bindTooltip(statusLabel[pin.status])
+      if (onSelect) marker.on('click', () => onSelect(pin))
+    }
+    return () => { markers.remove() }
+  }, [pins, onSelect])
+
+  useEffect(() => {
+    const current = instance.current
+    if (!current || !position) return
+    const marker = circleMarker([position.latitude, position.longitude], {
+      radius: 11, color: '#172d24', fillColor: '#dcff8a', fillOpacity: 1, interactive: false,
+    }).addTo(current)
+    if (!current.getBounds().contains(marker.getLatLng())) current.panTo(marker.getLatLng())
+    return () => { marker.remove() }
+  }, [position])
+
+  useEffect(() => {
+    const current = instance.current
+    if (!current || !onPick) return
+    const handleClick = ({ latlng }: { latlng: { lat: number; lng: number } }) => {
+      onPick({ latitude: latlng.lat, longitude: latlng.lng })
+    }
+    current.on('click', handleClick)
+    return () => { current.off('click', handleClick) }
+  }, [onPick])
+
+  return <div ref={container} className="cleanup-map" aria-label="Karte der Aufräumaktionen" />
+}

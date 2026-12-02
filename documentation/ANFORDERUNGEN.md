@@ -1,5 +1,7 @@
 # Project Clean Streets – Website, Admin-Bereich und Server
 
+Dieser Entwurf dokumentiert die ursprünglichen Anforderungen. Den umgesetzten Stand beschreiben [Architektur](architecture.md) und [Abnahmetests](acceptance.md).
+
 > **Status:** Konzeptentwurf zur gemeinsamen Abstimmung im Team. Die beschriebenen Funktionen sind Vorschläge und noch keine abgeschlossenen Produkt- oder Technologieentscheidungen.
 >
 > **Projektidee:** Eine Web-App, die Menschen motiviert, Müll im öffentlichen Raum zu sammeln. Vermüllte Orte können gemeldet, auf einer Karte gefunden und nach einer Sammelaktion dokumentiert werden. Für nachweislich abgeschlossene Aktionen könnten Punkte vergeben werden.
@@ -248,6 +250,6 @@ Diese Bereiche sind keine verbindliche Aufgaben- oder Personenverteilung. Priori
 
 Repository: EchoSpacePilot/Project_Clean_Streets
 
-Empfohlener Speicherort: `docs/ANFORDERUNGEN.md`
+Empfohlener Speicherort: `documentation/ANFORDERUNGEN.md`
 
 Dokumentstatus: Team-Entwurf. Ergänzungen zu Architektur, konkreten Technologien und API-Verträgen werden erst nach gemeinsamen Entscheidungen vorgenommen.
