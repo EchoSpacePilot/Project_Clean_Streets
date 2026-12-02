@@ -48,6 +48,12 @@ Implementation references include the [Supabase React quickstart](https://supaba
 
 Record where testers hesitate or need help. Ask what would make them return for a second cleanup: seeing a spot marked clean, joining friends, or earning a reward.
 
+## Litter detection prototype
+
+With Node.js 22.12 or newer, run `npm ci` and `npm run dev`, then open the local Vite URL. Pick a street photo, select **Foto analysieren**, and review the numbered boxes. You can change each item's category or remove a false detection. Run `npm run build` to type-check and package the prototype.
+
+The detector runs in a browser worker using [quantized OWLv2](https://huggingface.co/onnx-community/owlv2-base-patch16-ONNX). The browser downloads approximately 163 MB of model weights from Hugging Face when needed. The photo and edits stay on the device for the current session. Categories are experimental suggestions, especially for small, obscured, or crowded objects. The prototype is separate from cleanup reporting and review.
+
 ## License
 
 This project is licensed under the GNU General Public License version 3 only (`GPL-3.0-only`). See [LICENSE](LICENSE) for the full license text.
