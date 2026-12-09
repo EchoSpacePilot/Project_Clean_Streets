@@ -14,8 +14,8 @@ export async function uploadEvidence(user: string, kind: 'before' | 'after', id:
   }
 }
 
-export async function evidenceUrl(path: string) {
-  const { data, error } = await backend().storage.from(bucket).createSignedUrl(path, 300)
+export async function evidenceUrl(path: string, storageBucket = bucket) {
+  const { data, error } = await backend().storage.from(storageBucket).createSignedUrl(path, 300)
   if (error) throw error
   return data.signedUrl
 }

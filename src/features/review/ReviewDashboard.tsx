@@ -5,6 +5,7 @@ import type { Cleanup, CleanupPin, CleanupStatus, Submission } from '../../lib/s
 import { listPins, statusLabel } from '../cleanups/api'
 import { EvidencePhoto } from '../cleanups/EvidencePhoto'
 import { CleanupMap, pinColors } from '../map/CleanupMap'
+import { AachenExamplePhotos } from './AachenExamplePhotos'
 
 type Decision = 'approved' | 'changes_requested' | 'rejected'
 type StatusFilter = CleanupStatus | 'all'
@@ -126,6 +127,7 @@ export function ReviewDashboard() {
           submissionId={review.current_submission_id} onReviewed={reviewed} /> :
           selected.status === 'pending_review' && <p>Für dieses Konto ist hier keine Prüfung verfügbar.</p>}
       </article>}
+      <AachenExamplePhotos />
     </>}
   </div>
 }

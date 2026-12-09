@@ -97,3 +97,11 @@ python3 scripts/aachen-reports.py --import-export aachen-reports.json --reviewed
 ```
 
 The importer re-encodes reviewed images as JPEG to remove metadata. Supabase Storage keeps the bytes in the private `aachen-report-photos` bucket. Postgres links each photo to a keyed report identifier, coordinates rounded to two decimal places (roughly a kilometre), and a description made from approved terms such as bulky waste and glass shards. Raw report text, source links, and exact dates stay out of Postgres. Repeating an import with the same local key and reviewed photo uses the same storage path and database row. The privileged local key stays in the shell.
+
+Imported examples appear as blue markers on the home map. The public map reads approximate locations and standard descriptions. Signed photo access is available to reviewers under **Lagebild**.
+
+For a map preview without a configured Supabase instance, generate the ignored local preview file. Vite serves this preview in development mode.
+
+```sh
+python3 scripts/aachen-reports.py --import-export aachen-reports.json --reviewed-photos aachen-photos-reviewed --preview-output aachen-map-examples.local.json
+```

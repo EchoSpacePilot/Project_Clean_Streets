@@ -216,6 +216,15 @@ export type Database = {
             };
         };
         Views: {
+            "aachen_map_examples": {
+                Row: {
+                    "id": string;
+                    "latitude": number;
+                    "longitude": number;
+                    "description": string;
+                };
+                Relationships: [];
+            };
             "cleanup_map": {
                 Row: {
                     "id": string;
@@ -241,6 +250,10 @@ export type Database = {
             };
         };
         Functions: {
+            "aachen_example_photos": {
+                Args: { "p_example": string };
+                Returns: { "path": string }[];
+            };
             "is_reviewer": {
                 Args: Record<PropertyKey, never>;
                 Returns: boolean;

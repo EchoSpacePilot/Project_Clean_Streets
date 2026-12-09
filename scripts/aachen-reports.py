@@ -279,6 +279,11 @@ def photo_entries(report):
         yield f"{report['source_id']}-{index:02d}", url
 
 
+def reviewed_photo_paths(directory, name):
+    paths = (directory / f"{name}.{ext}" for ext in ("jpg", "jpeg", "png", "webp"))
+    return [path for path in paths if path.is_file()]
+
+
 def prepare_photos(export, directory):
     directory.mkdir(parents=True, exist_ok=True)
     opener = build_opener(NoRedirect())
@@ -324,6 +329,20 @@ def anonymized_metadata(report, key):
     }
 
 
+def write_map_preview(export, directory, output):
+    examples = []
+    for report in export_reports_list(export):
+        if not any(len(reviewed_photo_paths(directory, name)) == 1 for name, _ in photo_entries(report)):
+            continue
+        metadata = anonymized_metadata(report, "local-preview")
+        examples.append({
+            "id": f"local-{len(examples) + 1}",
+            **{name: metadata[name] for name in ("latitude", "longitude", "description")},
+        })
+    save_collection(output, examples)
+    print(f"{len(examples)} geprüfte Beispiele für die lokale Karte gespeichert.")
+
+
 def import_photos(export, key, directory):
     try:
         from PIL import Image, ImageOps
@@ -344,8 +363,7 @@ def import_photos(export, key, directory):
     for report in export_reports_list(export):
         paths = set()
         for name, _ in photo_entries(report):
-            candidates = [directory / f"{name}.{ext}" for ext in ("jpg", "jpeg", "png", "webp")]
-            reviewed = [path for path in candidates if path.is_file()]
+            reviewed = reviewed_photo_paths(directory, name)
             if not reviewed:
                 skipped += 1
                 continue
@@ -406,6 +424,7 @@ def main():
     photos = parser.add_mutually_exclusive_group()
     photos.add_argument("--prepare-photos", type=Path, help="Originalfotos zur Prüfung lokal herunterladen")
     photos.add_argument("--reviewed-photos", type=Path, help="Ausschließlich geprüfte Fotos aus diesem Ordner importieren")
+    parser.add_argument("--preview-output", type=Path, help="Nur Kartenfelder geprüfter Beispiele für die lokale App schreiben")
     parser.add_argument("--output", type=Path, help="JSON-Datei schreiben (Standard: stdout)")
     parser.add_argument("--max-details", type=int, help="Höchstens so viele passende Detailseiten prüfen")
     parser.add_argument("--collect", type=int, help="Den lokalen Bestand bis zur Zielzahl ergänzen")
@@ -420,6 +439,8 @@ def main():
         parser.error("--from-map benötigt --collect und --output")
     if bool(args.import_export) != bool(args.prepare_photos or args.reviewed_photos):
         parser.error("--import-export benötigt --prepare-photos oder --reviewed-photos und umgekehrt")
+    if args.preview_output and not args.reviewed_photos:
+        parser.error("--preview-output benötigt --import-export und --reviewed-photos")
 
     try:
         if args.import_export:
@@ -429,6 +450,9 @@ def main():
                 return 0
             if not args.reviewed_photos.is_dir():
                 raise ValueError("Der Ordner mit den geprüften Fotos fehlt.")
+            if args.preview_output:
+                write_map_preview(export, args.reviewed_photos, args.preview_output)
+                return 0
             key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
             if not key:
                 raise ValueError("SUPABASE_SERVICE_ROLE_KEY für das lokale Supabase fehlt.")

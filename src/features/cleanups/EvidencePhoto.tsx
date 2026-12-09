@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
 import { evidenceUrl } from './api'
 
-export function EvidencePhoto({ path, caption }: { path: string; caption: string }) {
+export function EvidencePhoto({ path, caption, bucket }: { path: string; caption: string; bucket?: string }) {
   const [url, setUrl] = useState<string>()
   const [error, setError] = useState(false)
   useEffect(() => {
     let active = true
     setUrl(undefined)
     setError(false)
-    evidenceUrl(path).then((value) => { if (active) setUrl(value) })
+    evidenceUrl(path, bucket).then((value) => { if (active) setUrl(value) })
       .catch(() => { if (active) setError(true) })
     return () => { active = false }
-  }, [path])
+  }, [path, bucket])
   return <figure className="evidence-photo">
     <figcaption>{caption}</figcaption>
     {url ? <img src={url} alt={caption} onError={() => { setUrl(undefined); setError(true) }} /> :

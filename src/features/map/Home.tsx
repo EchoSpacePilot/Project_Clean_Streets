@@ -4,15 +4,21 @@ import { failureMessage } from '../../lib/supabase/client'
 import type { CleanupPin } from '../../lib/supabase/models'
 import { cityLink, listPins, statusLabel } from '../cleanups/api'
 import { CleanupMap } from './CleanupMap'
+import { aachenExampleColor, listAachenExamples, type AachenExample } from './aachenExamples'
 
 export function Home() {
   const [pins, setPins] = useState<CleanupPin[]>()
   const [selected, setSelected] = useState<CleanupPin>()
   const [error, setError] = useState('')
+  const [examples, setExamples] = useState<AachenExample[]>([])
+  const [exampleError, setExampleError] = useState(false)
+  const [showExamples, setShowExamples] = useState(true)
   useEffect(() => {
     let active = true
     listPins().then((items) => { if (active) setPins(items) })
       .catch((cause) => { if (active) setError(failureMessage(cause)) })
+    listAachenExamples({ localPreview: true }).then((items) => { if (active) setExamples(items) })
+      .catch(() => { if (active) setExampleError(true) })
     return () => { active = false }
   }, [])
 
@@ -21,7 +27,21 @@ export function Home() {
       <div><h1>Aufräumen in Aachen</h1><p>Finde einen Fundort oder melde eine neue Stelle.</p></div>
       <Link to="/melden" className="primary">Fundort melden</Link>
     </div>
-    <CleanupMap pins={pins ?? []} onSelect={setSelected} />
+    <CleanupMap pins={pins ?? []} examples={showExamples ? examples : undefined} onSelect={setSelected} />
+    {examples.length > 0 && <div className="aachen-map-examples">
+      <label>
+        <input type="checkbox" checked={showExamples} onChange={(event) => setShowExamples(event.target.checked)} />
+        <i className="pin-dot" style={{ background: aachenExampleColor }} aria-hidden="true" />
+        Beispiele aus dem Aachener Mängelmelder ({examples.length})
+      </label>
+      {showExamples && <details>
+        <summary>Beispiele mit ungefährem Standort ansehen</summary>
+        <ul className="link-list">{examples.map((example) => <li key={example.id}>
+          {example.description} ({example.latitude.toFixed(2)}, {example.longitude.toFixed(2)})
+        </li>)}</ul>
+      </details>}
+    </div>}
+    {exampleError && <p role="status">Beispiele aus dem Mängelmelder sind gerade nicht verfügbar.</p>}
     {!pins && <p role="status">{error || 'Fundorte werden geladen …'}</p>}
     {pins && <p><strong>{pins.filter((pin) => pin.status === 'approved').length}</strong> bestätigte Fundorte</p>}
     {selected && <div className="card actions">
