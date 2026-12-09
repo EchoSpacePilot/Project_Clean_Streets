@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { failureMessage } from '../../lib/supabase/client'
 import type { CleanupPin } from '../../lib/supabase/models'
 import { cityLink, listPins, statusLabel } from '../cleanups/api'
-import { CleanupMap } from './CleanupMap'
+import { CleanupMap, type Basemap } from './CleanupMap'
 import { aachenExampleColor, listAachenExamples, type AachenExample } from './aachenExamples'
 
 export function Home() {
@@ -13,6 +13,7 @@ export function Home() {
   const [examples, setExamples] = useState<AachenExample[]>([])
   const [exampleError, setExampleError] = useState(false)
   const [showExamples, setShowExamples] = useState(true)
+  const [basemap, setBasemap] = useState<Basemap>('pixel')
   useEffect(() => {
     let active = true
     listPins().then((items) => { if (active) setPins(items) })
@@ -27,7 +28,11 @@ export function Home() {
       <div><h1>Aufräumen in Aachen</h1><p>Finde einen Fundort oder melde eine neue Stelle.</p></div>
       <Link to="/melden" className="primary">Fundort melden</Link>
     </div>
-    <CleanupMap pins={pins ?? []} examples={showExamples ? examples : undefined} onSelect={setSelected} />
+    <div className="map-style" role="group" aria-label="Kartenstil">
+      <button type="button" aria-pressed={basemap === 'pixel'} onClick={() => setBasemap('pixel')}>Pixel-Art</button>
+      <button type="button" aria-pressed={basemap === 'street'} onClick={() => setBasemap('street')}>Stadtplan</button>
+    </div>
+    <CleanupMap pins={pins ?? []} examples={showExamples ? examples : undefined} onSelect={setSelected} basemap={basemap} initialZoom={16} />
     {examples.length > 0 && <div className="aachen-map-examples">
       <label>
         <input type="checkbox" checked={showExamples} onChange={(event) => setShowExamples(event.target.checked)} />
