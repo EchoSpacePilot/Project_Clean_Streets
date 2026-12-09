@@ -63,6 +63,14 @@ The feed covers recent public reports. The exporter matches German waste and pol
 
 The portal specifies a 120-second crawl delay, so a full run can take several minutes. Use `--max-details 1` to check only the first matching detail page or `--input feed.xml` to start from a saved feed. Each run produces a snapshot of one RSS feed.
 
+To accumulate up to 100 distinct reports with both a photo and approximate coordinates, keep the same output file across runs.
+
+```sh
+python3 scripts/aachen-reports.py --collect 100 --output aachen-reports.json
+```
+
+Each run checks the current RSS feed and saves eligible reports as it finds them. Once the collection reaches 100, the command exits without requesting the feed. A feed update is needed when the current snapshot has no more eligible reports. The separate photo review and import steps below apply to the collected records.
+
 ### Import reviewed photos into local Supabase
 
 Use a fresh JSON export with approximate coordinates. Download the source photos into a local review folder.

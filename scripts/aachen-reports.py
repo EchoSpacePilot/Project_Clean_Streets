@@ -13,6 +13,7 @@ from email.utils import parsedate_to_datetime
 from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from time import monotonic, sleep
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
@@ -138,10 +139,13 @@ class Portal:
             yield response
 
 
-def export_reports(xml, portal, max_details):
-    candidates = matching_reports(xml)[:max_details]
-    reports = []
+def export_reports(xml, portal, max_details, *, existing=(), target=None, checkpoint=None):
+    reports = list(existing)
+    existing_ids = {report["source_id"] for report in reports}
+    candidates = [report for report in matching_reports(xml) if report["source_id"] not in existing_ids][:max_details]
     for index, report in enumerate(candidates, 1):
+        if target is not None and len(reports) >= target:
+            break
         print(f"Prüfe Meldung {index}/{len(candidates)} auf Fotos …", file=sys.stderr, flush=True)
         try:
             with portal.open(report["source_url"]) as response:
@@ -160,9 +164,25 @@ def export_reports(xml, portal, max_details):
             if match:
                 latitude, longitude = (float(value.replace(",", ".")) for value in match.groups())
                 location = {"latitude": round(latitude, 2), "longitude": round(longitude, 2)}
-            reports.append({**report, "location": location, "image_urls": photos.urls})
+            if target is None or location is not None:
+                reports.append({**report, "location": location, "image_urls": photos.urls})
+                if checkpoint is not None:
+                    checkpoint({"source": FEED_URL, "reports": reports})
 
     return {"source": FEED_URL, "reports": reports}
+
+
+def save_collection(path, export):
+    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as pending:
+        pending_path = Path(pending.name)
+        try:
+            json.dump(export, pending, ensure_ascii=False, indent=2)
+            pending.write("\n")
+            pending.close()
+            pending_path.replace(path)
+        finally:
+            pending.close()
+            pending_path.unlink(missing_ok=True)
 
 
 def photo_type(data):
@@ -330,11 +350,14 @@ def main():
     photos.add_argument("--reviewed-photos", type=Path, help="Ausschließlich geprüfte Fotos aus diesem Ordner importieren")
     parser.add_argument("--output", type=Path, help="JSON-Datei schreiben (Standard: stdout)")
     parser.add_argument("--max-details", type=int, help="Höchstens so viele passende Detailseiten prüfen")
+    parser.add_argument("--collect", type=int, help="Einmal den Feed abrufen und den Bestand bis zur Zielzahl ergänzen")
     args = parser.parse_args()
     if args.max_details is not None and args.max_details < 1:
         parser.error("--max-details muss mindestens 1 sein")
-    if args.import_export and (args.output or args.max_details is not None):
-        parser.error("--output und --max-details sind nur beim Export verfügbar")
+    if args.import_export and (args.output or args.max_details is not None or args.collect is not None):
+        parser.error("--output, --max-details und --collect sind nur beim Export verfügbar")
+    if args.collect is not None and (args.collect < 1 or not args.output):
+        parser.error("--collect benötigt eine positive Zielzahl und --output")
     if bool(args.import_export) != bool(args.prepare_photos or args.reviewed_photos):
         parser.error("--import-export benötigt --prepare-photos oder --reviewed-photos und umgekehrt")
 
@@ -351,12 +374,29 @@ def main():
                 raise ValueError("SUPABASE_SERVICE_ROLE_KEY für das lokale Supabase fehlt.")
             return import_photos(export, key, args.reviewed_photos)
 
+        existing = {}
+        if args.collect and args.output.exists():
+            previous = json.loads(args.output.read_text(encoding="utf-8-sig"))
+            for report in export_reports_list(previous):
+                if report.get("location") and report["image_urls"]:
+                    existing[report["source_id"]] = report
+            if len(existing) >= args.collect:
+                print(f"{len(existing)}/{args.collect} Meldungen mit Foto und Standort vorhanden.")
+                return 0
+
         portal = Portal()
         if args.input:
             xml = args.input.read_bytes()
         else:
             with portal.open(FEED_URL) as response:
                 xml = response.read()
+        if args.collect:
+            export = export_reports(xml, portal, args.max_details, existing=existing.values(),
+                                    target=args.collect, checkpoint=lambda data: save_collection(args.output, data))
+            save_collection(args.output, export)
+            print(f"{len(export['reports'])}/{args.collect} Meldungen mit Foto und Standort vorhanden.")
+            return 0
+
         output = json.dumps(export_reports(xml, portal, args.max_details), ensure_ascii=False, indent=2) + "\n"
         if args.output:
             args.output.write_text(output, encoding="utf-8")
