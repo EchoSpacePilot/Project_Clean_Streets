@@ -71,6 +71,14 @@ python3 scripts/aachen-reports.py --collect 100 --output aachen-reports.json
 
 Each run checks the current RSS feed and saves eligible reports as it finds them. Once the collection reaches 100, the command exits without requesting the feed. A feed update is needed when the current snapshot has no more eligible reports. The separate photo review and import steps below apply to the collected records.
 
+For older reports, use the public map instead. The importer accepts either collection format.
+
+```sh
+python3 scripts/aachen-reports.py --from-map --collect 100 --output aachen-reports.json
+```
+
+The map run filters the city's waste and pollution categories, checks each public report page for a photo, and records the rounded position. The collection file saves every checked case, so rerunning the command with the same file resumes the collection. Run one collector per output file. At a 120-second request interval, 100 matches may take several hours.
+
 ### Import reviewed photos into local Supabase
 
 Use a fresh JSON export with approximate coordinates. Download the source photos into a local review folder.

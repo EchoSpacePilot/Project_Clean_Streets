@@ -1,4 +1,4 @@
-"""Export recent waste and pollution reports from Aachen's public RSS feed."""
+"""Export waste and pollution reports from Aachen's public map or RSS feed."""
 
 import argparse
 import hmac
@@ -16,12 +16,15 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from time import monotonic, sleep
 from urllib.error import HTTPError
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 from xml.etree import ElementTree
 
 
 FEED_URL = "https://maengelmelder.aachen.de/bms/rss"
+MAP_URL = "https://maengelmelder.aachen.de/api/v1/domain/256/message/geojson"
+MAP_CATEGORIES = ((2611, "muell"), (3309, "muell"), (2493, "verschmutzung"),
+                  (3366, "verschmutzung"), (2486, "muell"), (3317, "verschmutzung"))
 CRAWL_DELAY_SECONDS = 120
 REPORT_URL = re.compile(r"https://maengelmelder\.aachen\.de/bms/([0-9]+)")
 LOCAL_SUPABASE = "http://127.0.0.1:54321"
@@ -139,6 +142,29 @@ class Portal:
             yield response
 
 
+def inspect_report(report, portal):
+    try:
+        with portal.open(report["source_url"]) as response:
+            html = response.read().decode(response.headers.get_content_charset() or "utf-8", errors="replace")
+    except HTTPError as error:
+        if error.code not in (404, 410):
+            raise
+        return None
+
+    photos = ReportPhotos()
+    photos.feed(html)
+    photos.close()
+    if not photos.urls:
+        return None
+
+    location = report.get("location")
+    match = COORDINATES.search(html)
+    if match:
+        latitude, longitude = (float(value.replace(",", ".")) for value in match.groups())
+        location = {"latitude": round(latitude, 2), "longitude": round(longitude, 2)}
+    return {**report, "location": location, "image_urls": photos.urls}
+
+
 def export_reports(xml, portal, max_details, *, existing=(), target=None, checkpoint=None):
     reports = list(existing)
     existing_ids = {report["source_id"] for report in reports}
@@ -147,29 +173,60 @@ def export_reports(xml, portal, max_details, *, existing=(), target=None, checkp
         if target is not None and len(reports) >= target:
             break
         print(f"Prüfe Meldung {index}/{len(candidates)} auf Fotos …", file=sys.stderr, flush=True)
-        try:
-            with portal.open(report["source_url"]) as response:
-                html = response.read().decode(response.headers.get_content_charset() or "utf-8", errors="replace")
-        except HTTPError as error:
-            if error.code not in (404, 410):
-                raise
-            continue
-
-        photos = ReportPhotos()
-        photos.feed(html)
-        photos.close()
-        if photos.urls:
-            match = COORDINATES.search(html)
-            location = None
-            if match:
-                latitude, longitude = (float(value.replace(",", ".")) for value in match.groups())
-                location = {"latitude": round(latitude, 2), "longitude": round(longitude, 2)}
-            if target is None or location is not None:
-                reports.append({**report, "location": location, "image_urls": photos.urls})
-                if checkpoint is not None:
-                    checkpoint({"source": FEED_URL, "reports": reports})
+        result = inspect_report(report, portal)
+        if result is not None and (target is None or result["location"] is not None):
+            reports.append(result)
+            if checkpoint is not None:
+                checkpoint({"source": FEED_URL, "reports": reports})
 
     return {"source": FEED_URL, "reports": reports}
+
+
+def map_reports(portal, category, topic):
+    query = urlencode({"sort": "-created", "rows": 200, "visible_map": 1, "type": category})
+    with portal.open(f"{MAP_URL}?{query}") as response:
+        layer = json.load(response)
+    if layer.get("type") != "FeatureCollection" or not isinstance(layer.get("features"), list):
+        raise ValueError("Die öffentliche Karte lieferte keine GeoJSON-Meldungen.")
+
+    for feature in layer["features"]:
+        source_id = str(feature.get("id", ""))
+        geometry = feature.get("geometry") or {}
+        coordinates = geometry.get("coordinates", [])
+        if not source_id.isascii() or not source_id.isdecimal() or geometry.get("type") != "Point" or len(coordinates) < 2:
+            continue
+        longitude, latitude = coordinates[:2]
+        if not (50.6 <= latitude <= 51 and 5.9 <= longitude <= 6.4):
+            continue
+        yield {
+            "source_id": source_id,
+            "source_url": f"https://maengelmelder.aachen.de/bms/{source_id}",
+            "topics": [topic],
+            "location": {"latitude": round(latitude, 2), "longitude": round(longitude, 2)},
+        }
+
+
+def collect_map(portal, path, existing, checked, target, max_details):
+    reports = list(existing.values())
+    checked.update(existing)
+    export = {"source": MAP_URL, "reports": reports, "checked_ids": sorted(checked)}
+    inspected = 0
+    for category, topic in MAP_CATEGORIES:
+        print(f"Lade öffentliche Kartenkategorie {category} …", file=sys.stderr, flush=True)
+        for report in map_reports(portal, category, topic):
+            if report["source_id"] in checked:
+                continue
+            print(f"Stand {len(reports)}/{target}. Prüfe Meldung {report['source_id']} …", file=sys.stderr, flush=True)
+            result = inspect_report(report, portal)
+            checked.add(report["source_id"])
+            inspected += 1
+            if result is not None:
+                reports.append(result)
+            export["checked_ids"] = sorted(checked)
+            save_collection(path, export)
+            if len(reports) >= target or inspected == max_details:
+                return export
+    return export
 
 
 def save_collection(path, export):
@@ -201,7 +258,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def export_reports_list(export):
-    if not isinstance(export, dict) or export.get("source") != FEED_URL or not isinstance(export.get("reports"), list):
+    if not isinstance(export, dict) or export.get("source") not in (FEED_URL, MAP_URL) or not isinstance(export.get("reports"), list):
         raise ValueError("Die Datei ist kein JSON-Export des Aachener Mängelmelders.")
     for report in export["reports"]:
         if not isinstance(report, dict):
@@ -345,12 +402,13 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--input", type=Path, help="Lokal gespeicherte RSS-Datei einlesen")
     source.add_argument("--import-export", type=Path, help="JSON-Export für die Fotovorbereitung oder den Import")
+    source.add_argument("--from-map", action="store_true", help="Öffentliche Kartenkategorien anstelle des RSS-Feeds prüfen")
     photos = parser.add_mutually_exclusive_group()
     photos.add_argument("--prepare-photos", type=Path, help="Originalfotos zur Prüfung lokal herunterladen")
     photos.add_argument("--reviewed-photos", type=Path, help="Ausschließlich geprüfte Fotos aus diesem Ordner importieren")
     parser.add_argument("--output", type=Path, help="JSON-Datei schreiben (Standard: stdout)")
     parser.add_argument("--max-details", type=int, help="Höchstens so viele passende Detailseiten prüfen")
-    parser.add_argument("--collect", type=int, help="Einmal den Feed abrufen und den Bestand bis zur Zielzahl ergänzen")
+    parser.add_argument("--collect", type=int, help="Den lokalen Bestand bis zur Zielzahl ergänzen")
     args = parser.parse_args()
     if args.max_details is not None and args.max_details < 1:
         parser.error("--max-details muss mindestens 1 sein")
@@ -358,6 +416,8 @@ def main():
         parser.error("--output, --max-details und --collect sind nur beim Export verfügbar")
     if args.collect is not None and (args.collect < 1 or not args.output):
         parser.error("--collect benötigt eine positive Zielzahl und --output")
+    if args.from_map and args.collect is None:
+        parser.error("--from-map benötigt --collect und --output")
     if bool(args.import_export) != bool(args.prepare_photos or args.reviewed_photos):
         parser.error("--import-export benötigt --prepare-photos oder --reviewed-photos und umgekehrt")
 
@@ -375,16 +435,24 @@ def main():
             return import_photos(export, key, args.reviewed_photos)
 
         existing = {}
+        checked = set()
         if args.collect and args.output.exists():
             previous = json.loads(args.output.read_text(encoding="utf-8-sig"))
             for report in export_reports_list(previous):
                 if report.get("location") and report["image_urls"]:
                     existing[report["source_id"]] = report
+            checked = set(previous.get("checked_ids", ()))
             if len(existing) >= args.collect:
                 print(f"{len(existing)}/{args.collect} Meldungen mit Foto und Standort vorhanden.")
                 return 0
 
         portal = Portal()
+        if args.from_map:
+            export = collect_map(portal, args.output, existing, checked, args.collect, args.max_details)
+            save_collection(args.output, export)
+            count = len(export["reports"])
+            print(f"{count}/{args.collect} Meldungen mit Foto und Standort vorhanden.")
+            return int(count < args.collect and args.max_details is None)
         if args.input:
             xml = args.input.read_bytes()
         else:
