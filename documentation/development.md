@@ -59,6 +59,25 @@ Use Python 3 to export waste and pollution reports from the public [Aachen Mäng
 python3 scripts/aachen-reports.py --output aachen-reports.json
 ```
 
-The feed covers recent public reports. The exporter matches German waste and pollution terms in the report text, then checks the linked detail pages for report photos. The JSON contains source links, publication dates, inferred topics, and public gallery image URLs for reports with photos. Check inferred topics before using them as labels. The exporter leaves the photos at their source. Confirm the applicable image rights before using them for training or displaying them in the app.
+The feed covers recent public reports. The exporter matches German waste and pollution terms in the report text, then checks the linked detail pages for report photos and coordinates. The JSON contains source links, publication dates, inferred topics, approximate coordinates where available, and public gallery image URLs. Check inferred topics before using them as labels. Confirm the applicable image rights before using the photos for training or displaying them in the app.
 
 The portal specifies a 120-second crawl delay, so a full run can take several minutes. Use `--max-details 1` to check only the first matching detail page or `--input feed.xml` to start from a saved feed. Each run produces a snapshot of one RSS feed.
+
+### Import reviewed photos into local Supabase
+
+Use a fresh JSON export with approximate coordinates. Download the source photos into a local review folder.
+
+```sh
+python3 scripts/aachen-reports.py --import-export aachen-reports.json --prepare-photos aachen-photos-original
+```
+
+Review every photo for identifiable people, license plates, addresses and other identifying details. Redact those details or skip the photo. Save only reviewed copies in `aachen-photos-reviewed/` using the same filename stem. The importer accepts JPEG, PNG and WebP files up to 10 MiB.
+
+Start the local stack with `npm run db:start`. For an already running stack, use `npx supabase migration up --local` to apply the new migration. Set `SUPABASE_SERVICE_ROLE_KEY` in your shell using the local service role or secret key from `npm run db:status`.
+
+```sh
+python3 -m pip install Pillow
+python3 scripts/aachen-reports.py --import-export aachen-reports.json --reviewed-photos aachen-photos-reviewed
+```
+
+The importer re-encodes reviewed images as JPEG to remove metadata. Supabase Storage keeps the bytes in the private `aachen-report-photos` bucket. Postgres links each photo to a keyed report identifier, coordinates rounded to two decimal places (roughly a kilometre), and a description made from approved terms such as bulky waste and glass shards. Raw report text, source links, and exact dates stay out of Postgres. Repeating an import with the same local key and reviewed photo uses the same storage path and database row. The privileged local key stays in the shell.

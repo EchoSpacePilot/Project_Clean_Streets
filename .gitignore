@@ -4,3 +4,6 @@
 !.env.example
 /supabase/.temp/
 /supabase/.branches/
+/aachen-reports.json
+/aachen-photos-original/
+/aachen-photos-reviewed/
