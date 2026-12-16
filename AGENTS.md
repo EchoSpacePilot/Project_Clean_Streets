@@ -9,7 +9,7 @@ These instructions apply throughout the repository. Read [README.md](README.md) 
 - Use Supabase Auth for identity, Postgres for cleanup records and participation, and a private Storage bucket for photos. Vercel is the planned host for the Next.js API and reviewer in `apps/web`. Keep Expo builds and the Python model service separate.
 - Keep the MVP focused on reporting, joining, submitting evidence, human review, and simple progress from approved participation. Yannick owns the team's image model behind a Python/FastAPI service and versioned Hugging Face artifacts. Missing or uncertain model results require human screening; ML never directly approves a cleanup.
 - NFC remains undecided. Redeemable rewards, time races and additional features require a new scope decision.
-- Work on and push only to dev. Yassir reviews and merges into main. Follow CONTRIBUTING.md and docs/AUFGABEN.md for the two-person workflow.
+- Work on the existing local `dev` branch tracking `origin/dev`. Commit tested changes there and push directly to `origin/dev`. Do not create additional branches. Open a pull request only when explicitly requested and use an existing source branch. Yassir owns the decision to merge `dev` into `main`. Follow CONTRIBUTING.md for synchronization and checks.
 
 ## Rules to enforce in code
 

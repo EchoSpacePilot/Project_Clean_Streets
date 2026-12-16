@@ -2,7 +2,8 @@
 
 ## Git und Review
 
-- Gemeinsamer Arbeitsbranch ist `dev`. Es wird ausschließlich dorthin gepusht.
+- Gemeinsamer Arbeitsbranch für das Team und die Projekt-Bots ist der bestehende lokale Branch `dev` mit `origin/dev` als Upstream. Geprüfte Änderungen werden dort committet und direkt nach `origin/dev` gepusht.
+- Die Bots bleiben im bestehenden Checkout und erstellen keine zusätzlichen Branches. Pull Requests werden nur auf ausdrücklichen Auftrag und aus einem bestehenden Quellbranch erstellt.
 - `main` ist die von Yassir geprüfte Version. Kein automatischer Merge oder Push nach `main`.
 - Vor Arbeitsbeginn `git switch dev`, dann `git pull --ff-only origin dev`.
 - Kleine, thematisch klare Commits verwenden, zum Beispiel `feat(mobile): add report form` oder `fix(db): prevent duplicate approval`.
