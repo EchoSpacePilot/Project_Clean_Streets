@@ -1,0 +1,10 @@
+/node_modules/
+/dist/
+.env*
+!.env.example
+/supabase/.temp/
+/supabase/.branches/
+/aachen-reports.json
+/aachen-map-examples.local.json
+/aachen-photos-original/
+/aachen-photos-reviewed/

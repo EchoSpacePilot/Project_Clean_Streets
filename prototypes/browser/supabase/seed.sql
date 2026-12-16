@@ -1,0 +1,2 @@
+-- Local workflow records are created through the app so every report has evidence.
+-- Database test fixtures are isolated in supabase/tests.

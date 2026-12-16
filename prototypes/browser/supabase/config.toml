@@ -1,0 +1,19 @@
+project_id = "project-clean-streets"
+
+[api]
+port = 54321
+
+[db]
+port = 54322
+major_version = 17
+
+[studio]
+port = 54323
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173", "http://127.0.0.1:5173"]
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]

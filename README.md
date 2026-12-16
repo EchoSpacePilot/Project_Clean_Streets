@@ -4,6 +4,8 @@ Ein MVP für gemeinsames Müllsammeln in Aachen im FH-Aachen-Kurs _Interdiszipli
 
 Der aktuelle Stand ist eine ausführbare Entwicklungsgrundlage mit Android-/iOS-App, lokaler Web-Vorschau, Reviewer-Oberfläche, Supabase-Migrationen und einer Schnittstelle für das eigene Bildmodell. Yannick ergänzt die echten Modellgewichte. Die native App ist noch nicht im App Store veröffentlicht.
 
+Der bisherige Vite-Prototyp liegt in [prototypes/browser](prototypes/browser/README.md). Er hat eigene Startbefehle und ein eigenes Supabase-Schema. Die App aus `apps/mobile` und der Vite-Prototyp benötigen getrennte Datenbanken.
+
 ## Lokal starten
 
 Voraussetzungen: Node.js 24 LTS, npm und [uv](https://docs.astral.sh/uv/getting-started/installation/). Die Python-Umgebung verwendet Python 3.12. Docker wird für den vollständigen lokalen Supabase-Betrieb benötigt.

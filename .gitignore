@@ -26,3 +26,11 @@ services/model/model-artifacts/*
 services/model/data/*
 !services/model/data/.gitkeep
 .DS_Store
+/.vite/
+/aachen-reports.json
+/aachen-map-examples.local.json
+/aachen-photos-original/
+/aachen-photos-reviewed/
+/supabase/.supabase.lock.lease
+/prototypes/browser/supabase/.gitignore
+/prototypes/browser/supabase/supabase.lock
