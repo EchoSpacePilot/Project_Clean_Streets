@@ -5,3 +5,9 @@ Open `/bilderkennung` to try the detector with a photo. When reporting, you can 
 The detector runs in a browser worker using [quantized OWLv2](https://huggingface.co/onnx-community/owlv2-base-patch16-ONNX). The browser downloads approximately 163 MB of model weights from Hugging Face when needed and may fetch WebAssembly runtime files from jsDelivr. The detection step processes the pixels locally. When the volunteer saves a report, the app uploads the chosen evidence photo to the project's private Supabase bucket.
 
 The model can miss small or obscured objects and suggest the wrong categories. The cleanup's status follows the human review workflow.
+
+## Local training from corrections
+
+Change an object's category or choose **Kein Müll**, then select **Korrekturen als Trainingsdaten speichern**. The app stores the corrected label with colour, edge and shape features from the object crop in this browser's IndexedDB. Photos remain subject to the existing reporting workflow.
+
+On the next analysis, OWLv2 proposes object locations and a nearest-neighbour classifier compares their visual features with the saved training examples. Close matches can change the category. A clear match to a **Kein Müll** correction can suppress a false positive. This local classifier learns categories for detected regions. Finding objects that OWLv2 missed would require training the detector itself. Toggle **Gespeicherte Korrekturen anwenden** off and analyse again to compare with the baseline.

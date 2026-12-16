@@ -3,6 +3,8 @@ import {
   categories, imageSize, prompts, selectFindings, toPhotoBox,
   type DetectRequest, type DetectResponse,
 } from './detection'
+import { backgroundLabel, classifyCorrection, extractFeatures } from './training'
+import { listTrainingExamples } from './trainingStore'
 
 const worker = self as unknown as DedicatedWorkerGlobalScope
 const labels = categories.flatMap((category) => prompts[category])
@@ -41,7 +43,9 @@ worker.onmessage = async ({ data }: MessageEvent<DetectRequest>) => {
 
     const detect = await detector
     send({ type: 'analyzing' })
-    const image = new RawImage(new Uint8ClampedArray(data.pixels), imageSize, imageSize, 4)
+    const pixels = new Uint8ClampedArray(data.pixels)
+    const image = new RawImage(pixels, imageSize, imageSize, 4)
+    const examples = data.useTraining ? await listTrainingExamples().catch(() => []) : []
     const result = await detect(image, labels, { threshold: 0.25, percentage: true })
     const findings = selectFindings(result.flat().flatMap(({ label, score, box }) => {
       const category = categoryByLabel.get(label)
@@ -54,7 +58,13 @@ worker.onmessage = async ({ data }: MessageEvent<DetectRequest>) => {
         }, data.imageBounds),
       }]
     }))
-    send({ type: 'result', findings })
+    const classified = await Promise.all(findings.map(async (finding) => {
+      const features = await extractFeatures(pixels, finding.box, data.imageBounds)
+      const label = classifyCorrection(features, examples)
+      if (label === backgroundLabel) return []
+      return [{ ...finding, features, category: label ?? finding.category, learned: Boolean(label && label !== finding.category) }]
+    }))
+    send({ type: 'result', findings: classified.flat().map((finding, index) => ({ ...finding, id: index + 1 })) })
   } catch (error) {
     console.error('Litter detection failed', error)
     send({ type: 'error' })

@@ -19,11 +19,13 @@ export const imageSize = 960
 
 export type Box = { left: number; top: number; right: number; bottom: number }
 export type Finding = { id: number; category: Category; score: number; box: Box }
-export type DetectRequest = { pixels: ArrayBuffer; imageBounds: Box }
+export type ImageFeatures = { fingerprint: string; values: number[] }
+export type DetectedFinding = Finding & { features: ImageFeatures; learned?: boolean }
+export type DetectRequest = { pixels: ArrayBuffer; imageBounds: Box; useTraining?: boolean }
 export type DetectResponse =
   | { type: 'loading'; percent: number | null }
   | { type: 'analyzing' }
-  | { type: 'result'; findings: Finding[] }
+  | { type: 'result'; findings: DetectedFinding[] }
   | { type: 'error' }
 
 export function toPhotoBox(box: Box, image: Box): Box {

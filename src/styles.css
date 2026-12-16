@@ -87,6 +87,8 @@ button:disabled { opacity: 0.62; }
 .badge, .remove { min-height: 2.75rem; border: 0; border-radius: 0.45rem; }
 .badge { min-width: 2.75rem; font-weight: 700; background: #d7edce; color: #172d24; }
 .remove { padding-inline: 0.3rem; background: transparent; color: #744237; font-size: 0.875rem; }
+.litter-training-option { display: block; margin-top: 0.65rem; font-size: 0.875rem; }
+.litter-training-source { grid-column: 2 / -1; color: #41564b; font-size: 0.8rem; }
 .marker {
   position: absolute;
   border: 2px solid #ddff88;

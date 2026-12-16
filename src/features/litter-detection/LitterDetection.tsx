@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 
-import { categories, type Category, type DetectResponse, type Finding } from './detection'
+import { categories, type Category, type DetectResponse } from './detection'
 import { preparePhoto } from './photo'
+import { backgroundLabel, type TrainingLabel } from './training'
+import { saveTrainingExamples } from './trainingStore'
 
 
 type Photo = { name: string; url: string }
@@ -14,10 +16,19 @@ export default function LitterDetection({ file, onCategoriesChange }: {
   const [photo, setPhoto] = useState<Photo>()
   const [analysis, setAnalysis] = useState<Analysis>({ type: 'idle' })
   const [selected, setSelected] = useState<number>()
+  const [corrections, setCorrections] = useState<Partial<Record<number, TrainingLabel>>>({})
+  const [useTraining, setUseTraining] = useState(true)
+  const [savingTraining, setSavingTraining] = useState(false)
+  const [trainingStatus, setTrainingStatus] = useState('')
   const worker = useRef<Worker | undefined>(undefined)
   const input = useRef<HTMLInputElement>(null)
-  const findings = analysis.type === 'result' ? analysis.findings : []
-  const busy = ['preparing', 'loading', 'analyzing'].includes(analysis.type)
+  const findings = useMemo(() => analysis.type === 'result' ? analysis.findings.flatMap((finding) => {
+    const correction = corrections[finding.id]
+    if (correction === backgroundLabel) return []
+    return [correction ? { ...finding, category: correction, learned: false } : finding]
+  }) : [], [analysis, corrections])
+  const hasCorrections = Object.keys(corrections).length > 0
+  const busy = savingTraining || ['preparing', 'loading', 'analyzing'].includes(analysis.type)
 
   useEffect(() => {
     return () => { if (photo) URL.revokeObjectURL(photo.url) }
@@ -31,9 +42,9 @@ export default function LitterDetection({ file, onCategoriesChange }: {
 
   useEffect(() => {
     if (analysis.type === 'result') {
-      onCategoriesChange?.([...new Set(analysis.findings.map(({ category }) => category))])
+      onCategoriesChange?.([...new Set(findings.map(({ category }) => category))])
     }
-  }, [analysis, onCategoriesChange])
+  }, [analysis.type, findings, onCategoriesChange])
 
   function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -42,10 +53,15 @@ export default function LitterDetection({ file, onCategoriesChange }: {
     setPhoto({ name: file.name, url: URL.createObjectURL(file) })
     setSelected(undefined)
     setAnalysis({ type: 'idle' })
+    setCorrections({})
+    setTrainingStatus('')
   }
 
   async function analyze() {
     if (!photo || busy) return
+    setCorrections({})
+    setSelected(undefined)
+    setTrainingStatus('')
     setAnalysis({ type: 'preparing' })
     let request
     try {
@@ -65,16 +81,44 @@ export default function LitterDetection({ file, onCategoriesChange }: {
         }
         worker.current = detector
       }
-      worker.current.postMessage(request, [request.pixels])
+      worker.current.postMessage({ ...request, useTraining }, [request.pixels])
     } catch {
       setAnalysis({ type: 'error' })
     }
   }
 
-  function editFindings(update: (findings: Finding[]) => Finding[]) {
-    setAnalysis((current) => current.type === 'result'
-      ? { type: 'result', findings: update(current.findings) }
-      : current)
+  function correct(id: number, label: TrainingLabel) {
+    if (analysis.type !== 'result') return
+    const original = analysis.findings.find((finding) => finding.id === id)
+    if (!original) return
+    setTrainingStatus('')
+    setCorrections((current) => {
+      const updated = { ...current }
+      if (label === original.category) delete updated[id]
+      else updated[id] = label
+      return updated
+    })
+  }
+
+  async function saveCorrections() {
+    if (analysis.type !== 'result' || busy || !hasCorrections) return
+    const savedAt = Date.now()
+    const examples = analysis.findings.flatMap(({ id, features }) => {
+      const label = corrections[id]
+      return label ? [{ ...features, label, savedAt }] : []
+    })
+    setSavingTraining(true)
+    setTrainingStatus('')
+    try {
+      await saveTrainingExamples(examples)
+      setAnalysis({ type: 'result', findings })
+      setCorrections({})
+      setTrainingStatus('Korrekturen gespeichert. Sie können bei ähnlichen Fundstücken die nächsten Vorschläge beeinflussen.')
+    } catch {
+      setTrainingStatus('Korrekturen konnten in diesem Browser nicht gespeichert werden. Versuche es erneut.')
+    } finally {
+      setSavingTraining(false)
+    }
   }
 
   function status() {
@@ -126,12 +170,16 @@ export default function LitterDetection({ file, onCategoriesChange }: {
             <input ref={input} type="file" accept="image/*" hidden onChange={choosePhoto} />
             {!file && <button type="button" className={photo ? 'secondary' : 'primary'} disabled={busy}
               onClick={() => input.current?.click()}>{photo ? 'Anderes Foto' : 'Foto auswählen'}</button>}
-            {photo && analysis.type !== 'result' && (
-              <button type="button" className="primary" disabled={busy} onClick={analyze}>
-                {analysis.type === 'error' ? 'Erneut versuchen' : 'Foto analysieren'}
+            {photo && (
+              <button type="button" className="primary" disabled={busy || hasCorrections} onClick={analyze}>
+                {analysis.type === 'result' ? 'Erneut analysieren' : analysis.type === 'error' ? 'Erneut versuchen' : 'Foto analysieren'}
               </button>
             )}
           </div>
+          {photo && <label className="litter-training-option">
+            <input type="checkbox" checked={useTraining} disabled={busy}
+              onChange={(event) => setUseTraining(event.target.checked)} /> Gespeicherte Korrekturen anwenden
+          </label>}
           {photo && <p className="filename">{photo.name}</p>}
         </section>
         <section className="results" aria-labelledby="results-title">
@@ -140,27 +188,37 @@ export default function LitterDetection({ file, onCategoriesChange }: {
             role="status">{status() || 'Die Kategorien erscheinen nach der Analyse hier.'}</p>
           {findings.length > 0 && (
             <ul className="findings">
-              {findings.map(({ id, category }) => (
+              {findings.map(({ id, category, learned }) => (
                 <li key={id} className={id === selected ? 'selected' : undefined}>
                   <button className="badge" type="button" aria-label={`Fundstück ${id} im Foto hervorheben`}
                     aria-pressed={id === selected} onClick={() => setSelected(id)}>{id}</button>
-                  <select aria-label={`Kategorie für Fundstück ${id}`} value={category}
+                  <select aria-label={`Kategorie für Fundstück ${id}`} value={category} disabled={busy}
                     onChange={(event) => {
                       const value = event.target.value as Category
                       setSelected(id)
-                      editFindings((items) => items.map((item) => item.id === id ? { ...item, category: value } : item))
+                      correct(id, value)
                     }}>
                     {categories.map((option) => <option key={option}>{option}</option>)}
                   </select>
-                  <button className="remove" type="button" aria-label={`Fundstück ${id} entfernen`}
-                    onClick={() => editFindings((items) => items.filter((item) => item.id !== id))}>Entfernen</button>
+                  <button className="remove" type="button" aria-label={`Fundstück ${id} als kein Müll markieren`} disabled={busy}
+                    onClick={() => correct(id, backgroundLabel)}>Kein Müll</button>
+                  {learned && <span className="litter-training-source">Aus lokaler Korrektur</span>}
                 </li>
               ))}
             </ul>
           )}
+          {hasCorrections && <div className="controls">
+            <button type="button" className="primary" disabled={busy} onClick={saveCorrections}>
+              {savingTraining ? 'Wird gespeichert …' : 'Korrekturen als Trainingsdaten speichern'}
+            </button>
+            <button type="button" className="secondary" disabled={busy} onClick={() => setCorrections({})}>
+              Korrekturen zurücksetzen
+            </button>
+          </div>}
+          {trainingStatus && <p className="status" role="status">{trainingStatus}</p>}
         </section>
       </div>
-      <p className="privacy">Die Analyse läuft auf deinem Gerät. Beim ersten Start lädt der Browser das Modell herunter (ca. 163 MB).</p>
+      <p className="privacy">Die Analyse läuft auf deinem Gerät. Beim ersten Start lädt der Browser das Modell herunter (ca. 163 MB). Für das Training speichert dieser Browser Bildmerkmale und korrigierte Kategorien.</p>
 
     </>
   )
