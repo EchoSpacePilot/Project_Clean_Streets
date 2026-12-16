@@ -113,7 +113,8 @@ function DetailPage({ id }: { id: string }) {
       user ? <button className="primary fit" disabled={busy} onClick={join}>Ich sammle mit</button>
         : <Link className="primary fit" to="/anmelden" state={{ from: `/cleanup/${id}` }}>Anmelden und mitmachen</Link>
     )}
-    {participant && <p className="compact">Du machst bei dieser Aufräumaktion mit.</p>}
+    {participant && pin.status === 'open' && <p className="compact">Reiche nach dem Aufräumen ein Foto und eine Entsorgungsnotiz ein.</p>}
+    {participant && pin.status === 'pending_review' && <p className="compact">Der Nachweis wurde eingereicht und wartet auf die Prüfung.</p>}
     {reviewNote && <div className="card"><h2>Hinweis aus der Prüfung</h2><p>{reviewNote}</p></div>}
     {canSubmit && <form className="card stack" onSubmit={submit}>
       <h2>{replying ? 'Rückfrage beantworten' : 'Nachweis einreichen'}</h2>
@@ -128,6 +129,6 @@ function DetailPage({ id }: { id: string }) {
     </form>}
     {actionError && <p role="alert" className="error">{actionError}</p>}
     <a className="fit" href={cityLink}>Vollen Abfalleimer beim Aachener Mängelmelder melden</a>
-    <Link to="/">Zur Karte</Link>
+    <Link to="/bearbeiten">Zur Übersicht der Müllstellen</Link>
   </div>
 }

@@ -68,7 +68,6 @@ export function Report({ user }: { user: string }) {
   }
 
   return <>
-    <h1>Fundort melden</h1>
     <p>Setze einen Pin auf der Karte und füge ein Foto der Stelle hinzu.</p>
     <form className="stack" onSubmit={submit}>
       <section className="stack" aria-label="Standort">

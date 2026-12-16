@@ -39,6 +39,7 @@ function Navigation() {
       <nav aria-label="Hauptnavigation">
         <NavLink to="/" end>Karte</NavLink>
         <NavLink to="/melden">Melden</NavLink>
+        <NavLink to="/bearbeiten">Bearbeiten</NavLink>
         <NavLink to="/bilderkennung">Bilderkennung</NavLink>
         <NavLink to="/admin">Lagebild</NavLink>
         {session ? <button className="nav-button" onClick={signOut}>Abmelden</button> :
@@ -55,8 +56,12 @@ export function App() {
       <Navigation />
       <main className="wrap">
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/melden" element={<RequireSession>{(session) => <Report key={session.user.id} user={session.user.id} />}</RequireSession>} />
+          <Route path="/" element={<Home key="map" />} />
+          <Route path="/bearbeiten" element={<Home key="work" mode="work" />} />
+          <Route path="/melden" element={<div className="stack">
+            <h1>Müllstelle melden</h1>
+            <RequireSession>{(session) => <Report key={session.user.id} user={session.user.id} />}</RequireSession>
+          </div>} />
           <Route path="/cleanup/:id" element={<CleanupDetail />} />
           <Route path="/bilderkennung" element={<Suspense fallback={<p role="status">Bilderkennung wird geladen …</p>}><LitterDetection /></Suspense>} />
           <Route path="/admin" element={<RequireSession>{(session) => <ReviewDashboard key={session.user.id} />}</RequireSession>} />
