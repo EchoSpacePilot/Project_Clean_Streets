@@ -2,13 +2,11 @@
 
 ## Git und Review
 
-- Gemeinsamer Arbeitsbranch für das Team und die Projekt-Bots ist der bestehende lokale Branch `dev` mit `origin/dev` als Upstream. Geprüfte Änderungen werden dort committet und direkt nach `origin/dev` gepusht.
-- Die Bots bleiben im bestehenden Checkout und erstellen keine zusätzlichen Branches. Pull Requests werden nur auf ausdrücklichen Auftrag und aus einem bestehenden Quellbranch erstellt.
-- `main` ist die von Yassir geprüfte Version. Kein automatischer Merge oder Push nach `main`.
-- Vor Arbeitsbeginn `git switch dev`, dann `git pull --ff-only origin dev`.
-- Kleine, thematisch klare Commits verwenden, zum Beispiel `feat(mobile): add report form` oder `fix(db): prevent duplicate approval`.
-- Vor dem Push die eigenen Änderungen prüfen und relevante Checks ausführen.
-- Hat die andere Person inzwischen gepusht, zuerst die lokalen Commits mit `git pull --rebase origin dev` integrieren, Konflikte bewusst lösen und erneut prüfen. Kein Force-Push.
+- `dev` ist der gemeinsame Integrationsbranch. Vor einem neuen Feature lokal `git switch dev` und `git pull --ff-only origin dev` ausführen.
+- Für jedes Feature einen eigenen Branch vom aktuellen `dev` erstellen, zum Beispiel `git switch -c feature/nahe-meldungen`. Kleine, thematisch klare Commits verwenden, zum Beispiel `feat(mobile): add report form`.
+- Vor dem Push die relevanten Checks ausführen. Den Feature-Branch pushen und einen Pull Request mit Ziel `dev` öffnen. Das Ergebnis der Checks im Pull Request festhalten und das Feature nach dem Review in `dev` mergen.
+- Wenn sich `dev` während der Arbeit geändert hat, den aktuellen Stand in den Feature-Branch integrieren, Konflikte lösen und die Checks wiederholen. Kein Force-Push.
+- `main` erhält Änderungen ausschließlich über einen Pull Request von `dev` nach `main`. Yassir prüft den integrierten Stand und entscheidet über den Merge.
 - Größere Änderungen an gemeinsamen Verträgen und Migrationen vorher abstimmen.
 
 ## Code und Daten

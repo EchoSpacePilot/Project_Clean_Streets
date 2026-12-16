@@ -4,7 +4,7 @@ These instructions apply throughout the repository. Read [README.md](README.md) 
 
 ## Implementation defaults
 
-- Follow the repository's `dev` workflow for this prototype. Commit on the existing `dev` branch and push directly to `origin/dev`. Use an existing source branch for a pull request only when explicitly requested.
+- Follow the repository workflow in CONTRIBUTING.md. Start each feature from current `dev` and target `dev` in its pull request.
 - Build a mobile-first web app that opens from a QR code on iPhone and Android. Use the same app for desktop review.
 - For new implementation, use React, TypeScript, Vite, and plain CSS. Use Leaflet with OpenStreetMap tiles, keep attribution visible, and load tiles on demand.
 - Use Supabase Auth for identity, Postgres for cleanup records and participation, and a private Storage bucket for photos. AWS Amplify Hosting is the intended HTTPS deployment target.

@@ -72,7 +72,7 @@ Volle Behälter oder problematische Fundstellen können weiterhin über den [Aac
 | **Jannik**   | Datensatz, Training / Fine-Tuning, Modellevaluation, Python-Adapter und versionierte Modellartefakte auf Hugging Face |
 | **Gemeinsam** | API-Vertrag, Datenschutz der Trainingsbilder, Gerätests und Abnahme des vollständigen Ablaufs                         |
 
-Konkrete Arbeitspakete stehen in [docs/AUFGABEN.md](docs/AUFGABEN.md). [CONTRIBUTING.md](CONTRIBUTING.md) enthält den Entwicklungsablauf. Es wird nur nach `dev` gepusht; Yassir prüft und merged nach `main`.
+Konkrete Arbeitspakete stehen in [docs/AUFGABEN.md](docs/AUFGABEN.md). [CONTRIBUTING.md](CONTRIBUTING.md) enthält den Entwicklungsablauf. Features gehen über eigene Branches und Pull Requests nach `dev`. Yassir prüft und merged ausschließlich von `dev` nach `main`.
 
 ## Checks
 
