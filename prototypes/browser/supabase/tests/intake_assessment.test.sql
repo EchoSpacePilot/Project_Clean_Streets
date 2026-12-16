@@ -2,7 +2,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(8);
+select plan(10);
 
 insert into auth.users (id, aud, role, is_sso_user, is_anonymous)
 values ('00000000-0000-4000-8000-000000000031', 'authenticated', 'authenticated', false, false);
@@ -41,6 +41,19 @@ select throws_ok($$ select join_cleanup('10000000-0000-4000-8000-000000000033') 
   '42501', 'Diese Müllstelle ist für eine Fachstelle vorgesehen.', 'Volunteers cannot join specialist cases');
 select lives_ok($$ select join_cleanup('10000000-0000-4000-8000-000000000032') $$,
   'A team report remains joinable');
+
+-- Simulate a participation already saved before a spot was assigned to a specialist.
+reset role;
+update public.cleanups set handling_level = 'specialist' where id = '10000000-0000-4000-8000-000000000032';
+set local role authenticated;
+insert into storage.objects (bucket_id, name) values (
+  'cleanup-evidence', '00000000-0000-4000-8000-000000000031/after/20000000-0000-4000-8000-000000000032'
+);
+select throws_ok($$ select submit_cleanup('10000000-0000-4000-8000-000000000032',
+  '20000000-0000-4000-8000-000000000032', 'Attempted disposal.', true) $$,
+  '42501', 'Diese Müllstelle ist für eine Fachstelle vorgesehen.', 'Existing participants cannot submit on a specialist case');
+select is((select status::text from cleanup_map where id = '10000000-0000-4000-8000-000000000032'),
+  'open', 'A blocked submission cannot move a specialist case to review');
 
 select * from finish();
 rollback;

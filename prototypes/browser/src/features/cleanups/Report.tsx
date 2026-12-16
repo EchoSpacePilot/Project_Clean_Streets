@@ -116,7 +116,9 @@ export function Report({ user }: { user: string }) {
           setImageAssessment(undefined)
           setSkipDetection(!skipDetection)
         }}>{skipDetection ? 'Bilderkennung starten' : 'Ohne Bildanalyse als Fachstellenfall erfassen'}</button>}
-        {handling && <p className="compact" role="status"><strong>Schwierigkeit {handlingLabels[handling]}</strong></p>}
+        {handling && <p className="compact" role="status">
+          <strong>Schwierigkeit {handlingLabels[handling.level]}</strong><br />{handling.reason}
+        </p>}
         <fieldset disabled={busy}>
           <legend>Müllkategorien (optional)</legend>
           <div className="choices">{categories.map((category) => <label key={category}>

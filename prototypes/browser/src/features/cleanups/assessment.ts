@@ -20,8 +20,13 @@ export function handlingLabel(handling: string | null) {
   return handling === 'individual' || handling === 'team' || handling === 'specialist' ? handlingLabels[handling] : undefined
 }
 
-export function assessHandling(observation: Observation, image: ImageAssessment): Handling {
-  if (observation === 'bulky' || observation === 'hazard' || observation === 'unknown'
-    || image === 'bulky' || image === 'hazard' || image === 'uncertain') return 'specialist'
-  return observation === 'many' || image === 'many' ? 'team' : 'individual'
+export function assessHandling(observation: Observation, image: ImageAssessment): { level: Handling; reason: string } {
+  if (observation === 'hazard') return { level: 'specialist', reason: 'Vor Ort wurde möglicherweise gefährlicher Abfall gemeldet.' }
+  if (image === 'hazard') return { level: 'specialist', reason: 'Das Foto enthält Hinweise auf gefährlichen Abfall.' }
+  if (observation === 'bulky') return { level: 'specialist', reason: 'Vor Ort wurden sperrige oder schwere Gegenstände gemeldet.' }
+  if (image === 'bulky') return { level: 'specialist', reason: 'Das Foto enthält Hinweise auf sperrige Gegenstände.' }
+  if (observation === 'unknown') return { level: 'specialist', reason: 'Die Situation vor Ort ist unklar.' }
+  if (image === 'uncertain') return { level: 'specialist', reason: 'Es liegt keine eindeutige Bildanalyse vor.' }
+  if (observation === 'many' || image === 'many') return { level: 'team', reason: 'Für die Menge an Fundstücken ist eine Gruppe empfohlen.' }
+  return { level: 'individual', reason: 'Die Einstufung beruht auf den kleinen Fundstücken im Foto und deiner Angabe vor Ort.' }
 }
