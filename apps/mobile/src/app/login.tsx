@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Text } from 'react-native';
 import { Button, Field, Page, s } from '../components/ui';
 import { api, demoMode } from '../lib/api';
@@ -7,6 +7,11 @@ import { supabase, useSession } from '../lib/session';
 
 export default function Login() {
   const { setActor } = useSession();
+  const { next } = useLocalSearchParams<{ next?: string }>();
+  function continueAfterLogin() {
+    if (next === 'report') router.replace('/report');
+    else router.back();
+  }
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -38,7 +43,7 @@ export default function Login() {
           displayName: name || 'Clean Helper',
           leaderboardOptIn: false,
         });
-      router.back();
+      continueAfterLogin();
     } catch (e) {
       setMessage(e instanceof Error ? e.message : 'Anmeldung fehlgeschlagen.');
     } finally {
@@ -61,7 +66,7 @@ export default function Login() {
             title="Als Yassir ausprobieren"
             onPress={() => {
               setActor('yassir');
-              router.back();
+              continueAfterLogin();
             }}
           />
           <Button
@@ -69,7 +74,7 @@ export default function Login() {
             secondary
             onPress={() => {
               setActor('yannick');
-              router.back();
+              continueAfterLogin();
             }}
           />
         </>

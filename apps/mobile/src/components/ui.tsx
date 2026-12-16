@@ -11,20 +11,13 @@ import {
   type TextInputProps,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import PlusIcon from 'react-native-heroicons/outline/PlusIcon';
 import * as ImagePicker from 'expo-image-picker';
 import { statusLabels, type CleanupStatus } from '@clean-streets/contracts';
 import { demoMode } from '../lib/api';
-
-export const colors = {
-  ink: '#163B32',
-  green: '#176B4B',
-  lime: '#DBF486',
-  background: '#F4F7F5',
-  muted: '#63776E',
-  line: '#DDE6E0',
-  danger: '#A5492C',
-  white: '#FFFFFF',
-};
+import { colors, type } from './identity';
+import { spotStyle } from './SpotSymbol';
+export { colors } from './identity';
 export const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   page: {
@@ -38,12 +31,17 @@ export const s = StyleSheet.create({
   title: {
     color: colors.ink,
     fontSize: 32,
-    fontWeight: '800',
+    fontFamily: type.title,
     letterSpacing: -1,
   },
-  subtitle: { color: colors.muted, fontSize: 16, lineHeight: 24 },
-  heading: { color: colors.ink, fontSize: 21, fontWeight: '700' },
-  label: { color: colors.ink, fontSize: 15, fontWeight: '600' },
+  subtitle: {
+    fontFamily: type.body,
+    color: colors.muted,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  heading: { color: colors.ink, fontSize: 21, fontFamily: type.bold },
+  label: { color: colors.ink, fontSize: 15, fontFamily: type.bold },
   card: {
     backgroundColor: colors.white,
     borderRadius: 22,
@@ -81,7 +79,6 @@ export const s = StyleSheet.create({
     borderRadius: 30,
     paddingVertical: 6,
     paddingHorizontal: 11,
-    backgroundColor: '#E8F0E9',
   },
 });
 export function Page({ children }: PropsWithChildren) {
@@ -125,7 +122,7 @@ export function Button({
         borderRadius: 15,
         paddingHorizontal: 18,
         paddingVertical: 14,
-        backgroundColor: secondary ? '#E6EEE8' : colors.green,
+        backgroundColor: secondary ? '#E7ECF2' : colors.ink,
         alignItems: 'center',
         flexDirection: 'row',
         justifyContent: 'center',
@@ -138,7 +135,7 @@ export function Button({
         style={{
           color: secondary ? colors.ink : 'white',
           fontSize: 16,
-          fontWeight: '700',
+          fontFamily: type.bold,
         }}
       >
         {title}
@@ -164,14 +161,14 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
   );
 }
 export function Badge({ status }: { status: CleanupStatus }) {
-  const warning = status === 'hazard_review' || status === 'needs_info';
+  const { wash, text } = spotStyle[status];
   return (
-    <View style={[s.chip, warning && { backgroundColor: '#FFF0DC' }]}>
+    <View style={[s.chip, { backgroundColor: wash }]}>
       <Text
         style={{
           fontSize: 12,
-          fontWeight: '700',
-          color: warning ? '#90541E' : colors.green,
+          fontFamily: type.bold,
+          color: text,
         }}
       >
         {statusLabels[status]}
@@ -228,14 +225,14 @@ export function PhotoPicker({
             height: 130,
             borderWidth: 1,
             borderStyle: 'dashed',
-            borderColor: '#9BB3A4',
+            borderColor: '#AAB4C3',
             borderRadius: 18,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: '#EAF0EA',
+            backgroundColor: '#EDF1F6',
           }}
         >
-          <Text style={{ color: colors.green, fontSize: 28 }}>＋</Text>
+          <PlusIcon color={colors.ink} size={28} />
           <Text style={s.subtitle}>Dein Foto macht den Unterschied</Text>
         </View>
       )}

@@ -1,79 +1,165 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { divIcon, latLngBounds } from 'leaflet';
 import {
-  MapContainer,
-  TileLayer,
   CircleMarker,
-  Popup,
+  MapContainer,
+  Marker,
+  TileLayer,
+  useMap,
   useMapEvents,
 } from 'react-leaflet';
-import { Text, View } from 'react-native';
-import type { Cleanup } from '@clean-streets/contracts';
+import { View, StyleSheet } from 'react-native';
+import { statusLabels, type Cleanup } from '@clean-streets/contracts';
+import { aachen, type MapProps, type Point } from './mapTypes';
+import { SpotSymbol } from './SpotSymbol';
 import 'leaflet/dist/leaflet.css';
-type Props = {
-  cleanups: Cleanup[];
-  onSelect?: (id: string) => void;
-  pin?: { latitude: number; longitude: number };
-  onPin?: (latitude: number, longitude: number) => void;
-};
-function PinEvents({ onPin }: Pick<Props, 'onPin'>) {
-  useMapEvents({ click: (e) => onPin?.(e.latlng.lat, e.latlng.lng) });
+import './map.css';
+
+const coords = (p: Point): [number, number] => [p.latitude, p.longitude];
+
+function Spot({
+  item,
+  onSelect,
+}: {
+  item: Cleanup;
+  onSelect: MapProps['onSelect'];
+}) {
+  const [node] = useState(() => document.createElement('div'));
+  const [icon] = useState(() =>
+    divIcon({
+      className: 'street-pin',
+      html: node,
+      iconSize: [52, 56],
+      iconAnchor: [26, 53],
+    }),
+  );
+  function select() {
+    onSelect?.(item.id);
+  }
+  return (
+    <>
+      <Marker
+        icon={icon}
+        position={coords(item)}
+        title={item.title + ' · ' + statusLabels[item.status]}
+        eventHandlers={{
+          click: select,
+          keypress: (e) => {
+            if (e.originalEvent.key === 'Enter') select();
+          },
+        }}
+      />
+      {createPortal(<SpotSymbol pin status={item.status} />, node)}
+    </>
+  );
+}
+
+function Camera({ cleanups, pin, onPin, discovery }: MapProps) {
+  const map = useMap();
+  const fitted = useRef<number | null>(null);
+  useMapEvents({
+    click: ({ latlng }) => {
+      if (onPin) onPin(latlng.lat, latlng.lng);
+      else discovery?.onBackground();
+    },
+  });
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+  useEffect(() => {
+    if (
+      pin &&
+      Number.isFinite(pin.latitude) &&
+      Math.abs(pin.latitude) <= 90 &&
+      Math.abs(pin.longitude) <= 180
+    ) {
+      map.panTo(coords(pin));
+    }
+  }, [map, pin]);
+  useEffect(() => {
+    if (!discovery || fitted.current === discovery.request) return;
+    const { top, bottom, location, focus, request } = discovery;
+    if (focus === 'location' && location) {
+      const zoom = 16;
+      const center = map.project(coords(location), zoom);
+      center.y += (bottom - top) / 2;
+      map.setView(map.unproject(center, zoom), zoom);
+    } else if (cleanups.length) {
+      const bounds = latLngBounds(cleanups.map(coords));
+      map.fitBounds(bounds, {
+        paddingTopLeft: [56, top + 87],
+        paddingBottomRight: [70, bottom + 62],
+        maxZoom: 16,
+        animate: false,
+      });
+    } else return;
+    fitted.current = request;
+  }, [cleanups, discovery, map]);
   return null;
 }
-export default function CleanupMap({ cleanups, onSelect, pin, onPin }: Props) {
+
+export default function CleanupMap(props: MapProps) {
+  const { cleanups, pin, onSelect, discovery } = props;
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  if (!ready)
-    return (
-      <View style={{ height: 300 }}>
-        <Text>Karte wird geladen …</Text>
-      </View>
-    );
   return (
-    <View style={{ height: 300, borderRadius: 22, overflow: 'hidden' }}>
-      <MapContainer
-        center={pin ? [pin.latitude, pin.longitude] : [50.767, 6.085]}
-        zoom={14}
-        scrollWheelZoom={false}
-        style={{ height: '100%', width: '100%' }}
-      >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        <PinEvents onPin={onPin} />
-        {cleanups.map((c) => (
-          <CircleMarker
-            key={c.id}
-            center={[c.latitude, c.longitude]}
-            radius={10}
-            pathOptions={{
-              fillColor:
-                c.status === 'hazard_review'
-                  ? '#CA7B37'
-                  : c.status === 'approved'
-                    ? '#83AA68'
-                    : '#176B4B',
-              fillOpacity: 1,
-              color: 'white',
-              weight: 3,
-            }}
-            eventHandlers={{ click: () => onSelect?.(c.id) }}
-          >
-            <Popup>{c.title}</Popup>
-          </CircleMarker>
-        ))}
-        {pin && (
-          <CircleMarker
-            center={[pin.latitude, pin.longitude]}
-            radius={9}
-            pathOptions={{
-              color: '#183C32',
-              fillColor: '#DAF37E',
-              fillOpacity: 1,
-            }}
+    <View
+      style={
+        discovery
+          ? StyleSheet.absoluteFill
+          : { height: 300, borderRadius: 22, overflow: 'hidden' }
+      }
+    >
+      {ready && (
+        <MapContainer
+          className="streets-map"
+          center={coords(pin ?? aachen)}
+          zoom={pin ? 16 : 13}
+          zoomSnap={0.25}
+          zoomControl={!discovery}
+          scrollWheelZoom={!!discovery}
+          attributionControl={!discovery}
+          style={{ width: '100%', height: '100%' }}
+        >
+          <TileLayer
+            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           />
-        )}
-      </MapContainer>
+          <Camera {...props} />
+          {cleanups.map((item) => (
+            <Spot key={item.id} item={item} onSelect={onSelect} />
+          ))}
+          {pin && (
+            <CircleMarker
+              center={coords(pin)}
+              radius={10}
+              interactive={false}
+              pathOptions={{
+                color: 'white',
+                fillColor: '#101F35',
+                weight: 3,
+                fillOpacity: 1,
+              }}
+            />
+          )}
+          {discovery?.location && (
+            <CircleMarker
+              center={coords(discovery.location)}
+              radius={9}
+              interactive={false}
+              pathOptions={{
+                color: 'white',
+                fillColor: '#126AF4',
+                weight: 3,
+                fillOpacity: 1,
+              }}
+            />
+          )}
+        </MapContainer>
+      )}
     </View>
   );
 }

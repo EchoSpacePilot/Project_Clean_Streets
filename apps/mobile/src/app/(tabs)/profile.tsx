@@ -31,31 +31,29 @@ export default function Profile() {
   }
   return (
     <Page>
-      <Text style={s.title}>
-        Dein kleiner Beitrag.{'\n'}Unser großer Impact.
-      </Text>
+      <Text style={s.title}>Dein Impact</Text>
       {!!error && <Text style={s.error}>{error}</Text>}
       <View style={[s.card, { backgroundColor: colors.ink }]}>
-        <Text style={{ color: colors.lime, fontSize: 14 }}>DEIN RANG</Text>
+        <Text style={{ color: colors.orange, fontSize: 14 }}>DEIN RANG</Text>
         <Text style={{ color: 'white', fontSize: 29, fontWeight: '800' }}>
           {progress?.rank ?? 'Newcomer'}
         </Text>
-        <Text style={{ color: '#DAE7DF', fontSize: 16 }}>
+        <Text style={{ color: '#DFE7F5', fontSize: 16 }}>
           {progress?.approvedParticipations ?? 0} bestätigte Teilnahmen
         </Text>
         <View
-          style={{ height: 7, borderRadius: 7, backgroundColor: '#416251' }}
+          style={{ height: 7, borderRadius: 7, backgroundColor: '#40516A' }}
         >
           <View
             style={{
               height: 7,
               borderRadius: 7,
-              backgroundColor: colors.lime,
+              backgroundColor: colors.orange,
               width: `${Math.min(100, (progress?.approvedParticipations ?? 0) * 10)}%`,
             }}
           />
         </View>
-        <Text style={{ color: '#DAE7DF', fontSize: 14 }}>
+        <Text style={{ color: '#DFE7F5', fontSize: 14 }}>
           {progress?.nextRank
             ? `Noch ${progress.remaining} bis ${progress.nextRank}`
             : 'Du machst Aachen ein Stück sauberer.'}
@@ -82,7 +80,7 @@ export default function Profile() {
                 accessibilityLabel="Teilnahme an der Rangliste"
                 value={viewer.leaderboardOptIn}
                 onValueChange={(value) => void optIn(value)}
-                trackColor={{ true: colors.green }}
+                trackColor={{ true: colors.ink }}
               />
             </View>
             <Text style={s.subtitle}>
@@ -95,13 +93,16 @@ export default function Profile() {
         <Button title="Anmelden" onPress={() => router.push('/login')} />
       )}
       <Text style={s.heading}>Community-Rangliste</Text>
+      <Text style={s.subtitle}>
+        In Aachen gereinigte Orte · {progress?.communityCleanups ?? 0}
+      </Text>
       {progress?.leaders.length ? (
         progress.leaders.map((leader, i) => (
           <View style={s.row} key={`${leader.displayName}-${i}`}>
             <Text style={s.label}>
               {i + 1}. {leader.displayName}
             </Text>
-            <Text style={{ color: colors.green }}>
+            <Text style={{ color: colors.ink }}>
               {leader.approvedParticipations} Teilnahmen
             </Text>
           </View>

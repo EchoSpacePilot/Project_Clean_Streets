@@ -1,10 +1,13 @@
 import { Stack } from 'expo-router';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SessionProvider } from '../lib/session';
-import { colors } from '../components/ui';
+import { colors, fonts, type } from '../components/identity';
 
 export default function RootLayout() {
+  const [ready, error] = useFonts(fonts);
+  if (!ready && !error) return null;
   return (
     <SafeAreaProvider>
       <SessionProvider>
@@ -13,6 +16,7 @@ export default function RootLayout() {
           screenOptions={{
             headerStyle: { backgroundColor: colors.background },
             headerTintColor: colors.ink,
+            headerTitleStyle: { fontFamily: type.title },
             headerShadowVisible: false,
           }}
         >
