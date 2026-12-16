@@ -16,6 +16,7 @@ const statusOrder: CleanupStatus[] = ['pending_review', 'changes_requested', 'op
 export function ReviewDashboard() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>()
   const [error, setError] = useState('')
+  const [reviewMessage, setReviewMessage] = useState('')
   const [filter, setFilter] = useState<StatusFilter>('all')
   const [selectedId, setSelectedId] = useState<string>()
   const [revision, setRevision] = useState(0)
@@ -57,6 +58,7 @@ export function ReviewDashboard() {
     ? snapshot?.reviews.find((item) => item.id === selected.id) : undefined
 
   function reviewed(status: CleanupStatus) {
+    setReviewMessage(status === 'open' ? 'Nachweis abgelehnt. Die Müllstelle ist wieder offen.' : '')
     setSnapshot((previous) => previous ? {
       pins: previous.pins.map((pin) => pin.id === selectedId ? { ...pin, status } : pin),
       reviews: previous.reviews.filter((item) => item.id !== selectedId),
@@ -65,6 +67,7 @@ export function ReviewDashboard() {
   }
 
   function selectPin(pin: CleanupPin) {
+    setReviewMessage('')
     setSelectedId(pin.id)
   }
 
@@ -80,6 +83,7 @@ export function ReviewDashboard() {
     </div>
 
     {error && <p role="alert" className="error">{error}</p>}
+    {reviewMessage && <p role="status">{reviewMessage}</p>}
     {snapshot === null && <p>Dieses Konto hat keine Prüferberechtigung.</p>}
     {snapshot === undefined && updating && <p role="status">Lagebild wird geladen …</p>}
 
@@ -178,7 +182,7 @@ function ReviewForm({ cleanup, submissionId, onReviewed }: { cleanup: Cleanup; s
       <div className="actions">
         <button className="primary" disabled={busy} onClick={() => decide('approved')}>Bestätigen</button>
         <button className="secondary" disabled={busy} onClick={() => decide('changes_requested')}>Rückfrage stellen</button>
-        <button className="secondary" disabled={busy} onClick={() => decide('rejected')}>Ablehnen</button>
+        <button className="secondary" disabled={busy} onClick={() => decide('rejected')}>Ablehnen und wieder öffnen</button>
       </div>
     </> : !error && <p role="status">Nachweis wird geladen …</p>}
     {error && <p role="alert" className="error">{error}</p>}
