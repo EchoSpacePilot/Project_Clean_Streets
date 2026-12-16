@@ -1,0 +1,55 @@
+{
+  "name": "clean-streets",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.8"
+    }
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24 <25",
+    "npm": ">=11"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:mobile": "npm run dev -w @clean-streets/mobile",
+    "dev:web": "npm run dev -w @clean-streets/web",
+    "setup": "node scripts/setup.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "test:smoke": "node scripts/smoke.mjs",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset --local",
+    "db:test": "vitest run tests/database.test.ts",
+    "model:dev": "node scripts/model.mjs dev",
+    "model:test": "node scripts/model.mjs test",
+    "model:lint": "node scripts/model.mjs lint",
+    "lint": "eslint apps packages tests && prettier --check docs scripts package.json",
+    "format": "prettier --write docs scripts package.json apps packages tests",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "build:web": "npm run build -w @clean-streets/web",
+    "build:mobile:web": "npm run build:web -w @clean-streets/mobile",
+    "check": "npm run lint && npm run typecheck && npm test && npm run model:lint && npm run model:test"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.6.0",
+    "supabase": "3.6.0",
+    "tsx": "^4.20.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "^4.0.0"
+  }
+}

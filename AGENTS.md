@@ -4,10 +4,12 @@ These instructions apply throughout the repository. Read [README.md](README.md) 
 
 ## Implementation defaults
 
-- Build a mobile-first web app that opens from a QR code on iPhone and Android. Use the same app for desktop review.
-- For new implementation, use React, TypeScript, Vite, and plain CSS. Use Leaflet with OpenStreetMap tiles, keep attribution visible, and load tiles on demand.
+- Build the phone UI with Expo, React Native, Expo Router, and TypeScript for Android and iOS. Use Next.js/React/TypeScript for the API and desktop reviewer. The web preview supports local UI development.
+- Use react-native-maps for native screens and Leaflet/OpenStreetMap for the web preview. Keep attribution visible and load tiles on demand. Check the installed Expo SDK documentation before changing native APIs.
 - Use Supabase Auth for identity, Postgres for cleanup records and participation, and a private Storage bucket for photos. AWS Amplify Hosting is the intended HTTPS deployment target.
-- Keep the pilot focused on reporting, joining, submitting evidence, and human review. AI verification and redeemable rewards are future experiments.
+- Keep the MVP focused on reporting, joining, submitting evidence, human review, and simple progress from approved participation. Yannick owns the team's image model behind a Python/FastAPI service and versioned Hugging Face artifacts. Missing or uncertain model results require human screening; ML never directly approves a cleanup.
+- NFC remains undecided. Redeemable rewards, time races and additional features require a new scope decision.
+- Work on and push only to dev. Yassir reviews and merges into main. Follow CONTRIBUTING.md and docs/AUFGABEN.md for the two-person workflow.
 
 ## Rules to enforce in code
 

@@ -1,53 +1,96 @@
-# Project Clean Streets
+# Clean Streets
 
-Project Clean Streets is a proposed mobile web app for the *Interdisziplinäre Prototypentwicklung* course at FH Aachen. It helps people in Aachen find litter, team up to collect it, and see which locations volunteers have cleaned.
+Ein MVP für gemeinsames Müllsammeln in Aachen im FH-Aachen-Kurs _Interdisziplinäre Prototypentwicklung_.
 
-## What we want to test
+Der aktuelle Stand ist eine ausführbare Entwicklungsgrundlage mit Android-/iOS-App, lokaler Web-Vorschau, Reviewer-Oberfläche, Supabase-Migrationen und einer Schnittstelle für das eigene Bildmodell. Yannick ergänzt die echten Modellgewichte. Die native App ist noch nicht im App Store veröffentlicht.
 
-Can someone scan a QR code near campus, find a nearby cleanup, and take part without anyone explaining the app? A mobile-first web app lets iPhone and Android users open the same link. A reviewer can use that same app on a laptop.
+## Lokal starten
 
-## How a cleanup works
+Voraussetzungen: Node.js 24 LTS, npm und [uv](https://docs.astral.sh/uv/getting-started/installation/). Die Python-Umgebung verwendet Python 3.12. Docker wird für den vollständigen lokalen Supabase-Betrieb benötigt.
 
-| Step | What happens |
-| --- | --- |
-| Discover | Anyone can browse open cleanups on the map. |
-| Report | A signed-in volunteer adds a photo and places a pin. They can use their current location, adjust the pin, or place it manually. The app shows nearby reports so they can join an existing cleanup. |
-| Join | One or more volunteers select *Ich sammle mit*. The person who reported the spot can also clean it immediately. |
-| Submit | A volunteer uses the original photo as a reference, adds an after-photo, and records where the collected waste went. The cleanup goes to review. |
-| Review | A reviewer who took no part in the cleanup can confirm it, ask for more information, or reject the submission. Confirmation marks the spot as cleaned on the map. |
+```powershell
+npm ci
+npm run setup
+npm run dev
+```
 
-Loose litter and an overflowing bin can occur at the same spot. Volunteers can record that they collected the litter and still report the full bin through the [Aachener Mängelmelder](https://serviceportal.aachen.de/suche/-/vr-bis-detail/dienstleistung/5802006/show).
+| Oberfläche / Dienst                            | Lokale Adresse               |
+| ---------------------------------------------- | ---------------------------- |
+| Mobile UI im Browser zur schnellen Entwicklung | http://localhost:8081        |
+| Reviewer-Oberfläche und API                    | http://localhost:3000        |
+| Modell-Service / API-Dokumentation             | http://localhost:8000/docs   |
+| Modell-Service erreichbar?                     | http://localhost:8000/health |
+| Supabase Studio, nach `npm run db:start`       | http://localhost:54323       |
 
-## Verification and incentives
+Die Voreinstellung `APP_MODE=demo` verwendet flüchtige Beispieldaten und gekennzeichnete Testidentitäten. Mehrere lokale Ansichten teilen denselben API-Prozess. Beim Neustart gehen die Beispieldaten verloren. In einem Produktionsbuild ist der Demo-Modus gesperrt.
 
-Photos and location help a reviewer judge whether a spot looks cleaner. They cannot establish who originally put the litter there. The proposed pilot therefore uses visible participation and a shared count of cleaned locations as its rewards.
+Für ein Smartphone im gleichen WLAN:
 
-- **One cleanup counts once.** Three people cleaning one spot contribute one approved cleanup and three participation entries. Repeated joins or approvals must leave those totals unchanged.
-- **Reports earn no points.** Before creating a new task, the reporter can check whether someone has already reported the same litter.
-- **Approval happens on the backend.** Only an authorized reviewer outside the reporting and cleanup group can approve a submission. Before-and-after photos are stored privately with access rules for participants and reviewers.
-- **Rewards can be tested separately.** If the field test suggests that vouchers would motivate volunteers, a later trial could offer one per attendee at an organized event where a host confirms participation.
+```powershell
+npm run dev -- --lan
+```
 
-## Proposed stack
+Die vom Expo-Terminal ausgegebene Adresse mit Expo Go auf einem kompatiblen Android-/iOS-Gerät öffnen. Der API-Hostname wird aus der Expo-Adresse ermittelt. Beide Geräte müssen den Entwicklungsrechner erreichen können. Für eigene installierbare App-Builds gibt es `apps/mobile/eas.json`; diese benötigen ein eigenes Expo-/Store-Setup. Die Web-Vorschau ersetzt den abschließenden Test auf echten Geräten nicht.
 
-| Layer | Technology | Role |
-| --- | --- | --- |
-| Frontend | React, TypeScript, Vite, plain CSS | Mobile reporting and participation screens, plus the reviewer view |
-| Map | Leaflet and OpenStreetMap tiles | Display nearby cleanups and let volunteers place or correct a pin |
-| Backend | Supabase Postgres and Auth | Store cleanups, participation, and review decisions; enforce permissions and unique participation per cleanup |
-| Photos | Supabase Storage | Keep image files in a private bucket with role-based access |
-| Hosting | AWS Amplify Hosting | Deploy the frontend from Git and provide the HTTPS link used in the field test |
+## Technologie und Struktur
 
-Implementation references include the [Supabase React quickstart](https://supabase.com/docs/guides/getting-started/quickstarts/reactjs), [Storage access controls](https://supabase.com/docs/guides/storage/security/access-control), [Leaflet quickstart](https://leafletjs.com/examples/quick-start/), [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/), and [Amplify Hosting guide](https://docs.aws.amazon.com/amplify/latest/userguide/welcome.html).
+| Bereich                            | Technologie                                           | Verzeichnis              |
+| ---------------------------------- | ----------------------------------------------------- | ------------------------ |
+| Android / iOS                      | React Native, Expo Router, TypeScript                 | `apps/mobile`            |
+| Review und API                     | Next.js, React, TypeScript                            | `apps/web`               |
+| Gemeinsame Schnittstellen          | TypeScript und Zod                                    | `packages/contracts`     |
+| Anmeldung, Daten und private Fotos | Supabase Auth, Postgres, Storage                      | `supabase`               |
+| Eigenes Bildmodell                 | Python, FastAPI; optional Transformers / Hugging Face | `services/model`         |
+| Kartenvorschau im Web              | Leaflet / OpenStreetMap                               | mobile Web-Komponente    |
+| Native Karte                       | react-native-maps                                     | mobile native Komponente |
 
-## First field test
+Die API greift mit der Sitzung des angemeldeten Benutzers auf Supabase zu. Die Datenbank erzwingt Teilnahme-, Nachweis- und Review-Regeln. Der Python-Service verarbeitet Bilder ausschließlich über die geschützte Backend-Schnittstelle. Modellhinweise können keine Sammlung genehmigen.
 
-1. On phone A, scan the QR code and report a spot near campus with a photo and a pin. Try placing the pin with location permission turned off.
-2. On phone B, open the same map, find the existing report, join it, and submit an after-photo and disposal note.
-3. On a laptop, have an independent reviewer compare the photos and confirm the cleanup.
-4. Refresh both phones and repeat the confirmation. Check that the map shows one cleaned location and each volunteer appears at most once.
+## MVP-Ablauf
 
-Record where testers hesitate or need help. Ask what would make them return for a second cleanup: seeing a spot marked clean, joining friends, or earning a reward.
+1. Als Gast Karte und Status ansehen.
+2. Anmelden, nahe Meldungen prüfen und eine Stelle mit Foto und korrigierbarem Pin melden.
+3. Bildprüfung: möglicher gefährlicher Abfall oder Unsicherheit führt zur Sicherheitsprüfung. Ohne verbundenes Modell bleibt eine neue Meldung ebenfalls in dieser Prüfung.
+4. Nach Freigabe mithelfen; Reporter können selbst teilnehmen.
+5. Nachher-Foto und Entsorgungsnotiz vollständig speichern und zur Prüfung einreichen.
+6. Eine berechtigte Person außerhalb der Reporter-/Teilnehmergruppe bestätigt, fragt nach oder lehnt ab.
+7. Bestätigte Teilnahmen bestimmen Profilrang und freiwillige Rangliste. Ein sauberer Ort zählt insgesamt genau einmal.
 
-## License
+Eine Meldung oder ein Upload allein gibt keinen Fortschritt. Drei Helfende an einer Stelle ergeben eine bestätigte Sammlung und drei eindeutige Teilnahmen. Das Teilen des Profils veröffentlicht keine privaten Nachweisfotos. NFC, Gutscheine, zeitbasierte Wettbewerbe und weitere Spielmechaniken sind nicht Teil dieses MVP.
 
-This project is licensed under the GNU General Public License version 3 only (`GPL-3.0-only`). See [LICENSE](LICENSE) for the full license text.
+Volle Behälter oder problematische Fundstellen können weiterhin über den [Aachener Mängelmelder](https://serviceportal.aachen.de/de/suche/-/vr-bis-detail/dienstleistung/5802006/show) gemeldet werden. Eine automatische Weiterleitung oder Kooperation mit der Stadt wird nicht behauptet.
+
+## Zusammenarbeit
+
+| Person        | Hauptverantwortung                                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **Yassir**    | Mobile UI, Next.js-API, Supabase-Integration, lokale Umgebung, Review der Integration und Merge nach `main`           |
+| **Yannick**   | Datensatz, Training / Fine-Tuning, Modellevaluation, Python-Adapter und versionierte Modellartefakte auf Hugging Face |
+| **Gemeinsam** | API-Vertrag, Datenschutz der Trainingsbilder, Gerätests und Abnahme des vollständigen Ablaufs                         |
+
+Konkrete Arbeitspakete stehen in [docs/AUFGABEN.md](docs/AUFGABEN.md). [CONTRIBUTING.md](CONTRIBUTING.md) enthält den Entwicklungsablauf. Es wird nur nach `dev` gepusht; Yassir prüft und merged nach `main`.
+
+## Checks
+
+```powershell
+npm run doctor
+npm run check
+npm run build:web
+npm run build:mobile:web
+# Android-, iOS- und Web-Bundles; noch kein signiertes Installationspaket:
+npm run build:all -w @clean-streets/mobile
+```
+
+Die Datenbanktests verwenden eingebettetes PostgreSQL (PGlite) mit nachgebildeten Supabase-Schemas. Sie prüfen echte SQL-Funktionen und RLS-Regeln, ersetzen aber keinen Integrationstest des vollständigen Supabase-Stacks und keine Rennen mit getrennten Postgres-Verbindungen.
+
+## Weitere Dokumentation
+
+- [Architektur und Datenfluss](docs/ARCHITEKTUR.md)
+- [Lokale Umgebung, Supabase und Gerätests](docs/ENTWICKLUNG.md)
+- [Aufgaben für Yassir und Yannick](docs/AUFGABEN.md)
+- [Prüfstand und offene Abnahme](docs/VERIFIKATION.md)
+- [Modellvertrag und Evaluation](services/model/README.md)
+
+## Lizenz
+
+GPL-3.0-only; siehe [LICENSE](LICENSE). Der Expo-Starter enthält seine ursprünglichen Lizenzhinweise unter `apps/mobile/LICENSE`.

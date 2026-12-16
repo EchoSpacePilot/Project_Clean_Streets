@@ -1,0 +1,9 @@
+node_modules
+package-lock.json
+.next
+.expo
+dist
+.venv
+uv.lock
+services/model
+supabase

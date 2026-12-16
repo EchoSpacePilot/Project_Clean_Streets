@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Clean Streets",
+    "slug": "clean-streets",
+    "scheme": "cleanstreets",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "backgroundColor": "#F4F7F5",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "de.cleanstreets.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "de.cleanstreets.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": ["expo-router", "expo-status-bar", "expo-font"]
+  }
+}

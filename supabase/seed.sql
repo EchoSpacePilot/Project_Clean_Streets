@@ -1,0 +1,2 @@
+-- Deliberately no shared passwords, reviewer grants or real user data in the repository.
+-- Create local test accounts through the UI; see docs/ENTWICKLUNG.md for reviewer setup.
