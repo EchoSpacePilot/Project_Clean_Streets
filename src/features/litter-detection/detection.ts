@@ -1,3 +1,5 @@
+import type { ImageAssessment } from '../cleanups/assessment'
+
 export const categories = [
   'Plastik', 'Glas', 'Metall', 'Papier/Pappe', 'Zigarettenstummel',
   'Sonstiges', 'Unklar',
@@ -21,11 +23,11 @@ export type Box = { left: number; top: number; right: number; bottom: number }
 export type Finding = { id: number; category: Category; score: number; box: Box }
 export type ImageFeatures = { fingerprint: string; values: number[] }
 export type DetectedFinding = Finding & { features: ImageFeatures; learned?: boolean }
-export type DetectRequest = { pixels: ArrayBuffer; imageBounds: Box; useTraining?: boolean }
+export type DetectRequest = { pixels: ArrayBuffer; imageBounds: Box; useTraining?: boolean; assessHandling?: boolean }
 export type DetectResponse =
   | { type: 'loading'; percent: number | null }
   | { type: 'analyzing' }
-  | { type: 'result'; findings: DetectedFinding[] }
+  | { type: 'result'; findings: DetectedFinding[]; imageAssessment: ImageAssessment }
   | { type: 'error' }
 
 export function toPhotoBox(box: Box, image: Box): Box {

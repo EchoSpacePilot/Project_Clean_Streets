@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { backend, failureMessage } from '../../lib/supabase/client'
 import type { CleanupPin } from '../../lib/supabase/models'
 import { listPins, photoMimeTypes, uploadEvidence } from './api'
+import { assessHandling, handlingLabels, observations, type ImageAssessment, type Observation } from './assessment'
 import { CleanupMap, type Point } from '../map/CleanupMap'
 import { categories, type Category } from '../litter-detection/detection'
 
@@ -26,7 +27,11 @@ export function Report({ user }: { user: string }) {
   const [error, setError] = useState('')
   const [locationStatus, setLocationStatus] = useState('')
   const [busy, setBusy] = useState(false)
-  const [showDetection, setShowDetection] = useState(false)
+  const [skipDetection, setSkipDetection] = useState(false)
+  const [observation, setObservation] = useState<Observation>()
+  const [imageAssessment, setImageAssessment] = useState<ImageAssessment>()
+  const assessment = skipDetection ? 'uncertain' : imageAssessment
+  const handling = observation && assessment ? assessHandling(observation, assessment) : undefined
   const nearby = position && pins ? pins
     .filter((pin) => pin.status === 'open')
     .map((pin) => ({ id: pin.id, distance: Math.round(metres(position, pin)) }))
@@ -50,13 +55,14 @@ export function Report({ user }: { user: string }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!draft || !position || !pins || busy) return
+    if (!draft || !position || !pins || !observation || !assessment || busy) return
     setBusy(true)
     setError('')
     try {
       await uploadEvidence(user, 'before', draft.id, draft.file)
       const { error: saveError } = await backend().rpc('report_cleanup', {
         p_id: draft.id, p_latitude: position.latitude, p_longitude: position.longitude, p_categories: selected,
+        p_observation: observation, p_image_assessment: assessment,
       })
       if (saveError) throw saveError
       navigate(`/cleanup/${draft.id}`)
@@ -90,16 +96,27 @@ export function Report({ user }: { user: string }) {
           const file = event.target.files?.[0]
           setDraft(file ? { file, id: crypto.randomUUID() } : undefined)
           setSelected([])
-          setShowDetection(false)
+          setSkipDetection(false)
+          setImageAssessment(undefined)
+          setObservation(undefined)
         }} /></label>
       {draft && <section className="stack">
-        <button type="button" className="secondary fit" disabled={busy}
-          onClick={() => setShowDetection(!showDetection)}>
-          {showDetection ? 'Bilderkennung schließen' : 'Kategorien aus dem Foto vorschlagen'}
-        </button>
-        {showDetection && <Suspense fallback={<p role="status">Bilderkennung wird geladen …</p>}>
-          <LitterDetection key={draft.id} file={draft.file} onCategoriesChange={setSelected} />
+        <label>Was siehst du vor Ort?
+          <select required disabled={busy} value={observation ?? ''}
+            onChange={(event) => setObservation(event.target.value as Observation || undefined)}>
+            <option value="">Bitte auswählen</option>
+            {Object.entries(observations).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        {!skipDetection && <Suspense fallback={<p role="status">Bilderkennung wird geladen …</p>}>
+          <LitterDetection key={draft.id} file={draft.file} autoAnalyze
+            onCategoriesChange={setSelected} onImageAssessment={setImageAssessment} />
         </Suspense>}
+        {(!assessment || skipDetection) && <button type="button" className="secondary fit" disabled={busy} onClick={() => {
+          setImageAssessment(undefined)
+          setSkipDetection(!skipDetection)
+        }}>{skipDetection ? 'Bilderkennung starten' : 'Ohne Bildanalyse als Fachstellenfall erfassen'}</button>}
+        {handling && <p className="compact" role="status"><strong>Schwierigkeit {handlingLabels[handling]}</strong></p>}
         <fieldset disabled={busy}>
           <legend>Müllkategorien (optional)</legend>
           <div className="choices">{categories.map((category) => <label key={category}>
@@ -111,7 +128,7 @@ export function Report({ user }: { user: string }) {
         </fieldset>
       </section>}
       {error && <p role="alert" className="error">{error}</p>}
-      <button className="primary fit" disabled={!position || !draft || !pins || busy}>
+      <button className="primary fit" disabled={!position || !draft || !pins || !handling || busy}>
         {busy ? 'Meldung wird gespeichert …' : 'Fundort speichern'}
       </button>
     </form>

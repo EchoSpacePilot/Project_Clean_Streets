@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { failureMessage } from '../../lib/supabase/client'
 import type { CleanupPin } from '../../lib/supabase/models'
 import { cityLink, listPins, statusLabel } from '../cleanups/api'
+import { handlingLabel } from '../cleanups/assessment'
 import { CleanupMap } from './CleanupMap'
 import { aachenExampleColor, listAachenExamples, type AachenExample } from './aachenExamples'
 
@@ -15,7 +16,8 @@ export function Home({ mode = 'map' }: { mode?: 'map' | 'work' }) {
   const [showExamples, setShowExamples] = useState(true)
   const isWork = mode === 'work'
   const visiblePins = isWork ? pins?.filter((pin) =>
-    pin.status === 'open' || pin.status === 'changes_requested' || pin.status === 'pending_review') : pins
+    pin.handling_level !== 'specialist' &&
+    (pin.status === 'open' || pin.status === 'changes_requested' || pin.status === 'pending_review')) : pins
   const listedPins = isWork ? visiblePins : pins?.filter((pin) => pin.status === 'open')
   useEffect(() => {
     let active = true
@@ -59,7 +61,7 @@ export function Home({ mode = 'map' }: { mode?: 'map' | 'work' }) {
     {!pins && <p role="status">{error || 'Fundorte werden geladen …'}</p>}
     {pins && !isWork && <p><strong>{pins.filter((pin) => pin.status === 'approved').length}</strong> bestätigte Fundorte</p>}
     {selected && <div className="card actions">
-      <strong>{statusLabel[selected.status]}</strong>
+      <strong>{handlingLabel(selected.handling_level) ?? statusLabel[selected.status]}</strong>
       <Link to={`/cleanup/${selected.id}`}>Fundort öffnen</Link>
     </div>}
     {listedPins && <section className="card">
@@ -68,6 +70,7 @@ export function Home({ mode = 'map' }: { mode?: 'map' | 'work' }) {
         {listedPins.map((pin) => <li key={pin.id}>
           <Link to={`/cleanup/${pin.id}`}>Fundort bei {pin.latitude.toFixed(5)}, {pin.longitude.toFixed(5)}</Link>
           {isWork && <> · {statusLabel[pin.status]}</>}
+          {pin.handling_level && <> · {handlingLabel(pin.handling_level)}</>}
         </li>)}
       </ul> : <p>{isWork ? 'Aktuell gibt es keine Müllstellen zur Bearbeitung.' : 'Aktuell sind keine offenen Fundorte eingetragen.'}</p>}
     </section>}

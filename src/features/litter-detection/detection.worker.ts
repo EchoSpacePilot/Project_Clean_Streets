@@ -7,7 +7,16 @@ import { backgroundLabel, classifyCorrection, extractFeatures } from './training
 import { listTrainingExamples } from './trainingStore'
 
 const worker = self as unknown as DedicatedWorkerGlobalScope
+const hazardLabels = new Set([
+  'a discarded medical syringe with a needle', 'broken glass shards on the street',
+  'a leaking chemical container', 'a damaged car battery', 'an abandoned gas cylinder',
+])
+const bulkyLabels = new Set([
+  'a dumped sofa', 'a dumped mattress', 'an abandoned washing machine', 'an abandoned refrigerator',
+  'a pile of construction rubble', 'a pile of discarded car tires',
+])
 const labels = categories.flatMap((category) => prompts[category])
+const assessmentLabels = [...labels, ...hazardLabels, ...bulkyLabels]
 const categoryByLabel = new Map(
   categories.flatMap((category) => prompts[category].map((label) => [label, category] as const)),
 )
@@ -46,8 +55,8 @@ worker.onmessage = async ({ data }: MessageEvent<DetectRequest>) => {
     const pixels = new Uint8ClampedArray(data.pixels)
     const image = new RawImage(pixels, imageSize, imageSize, 4)
     const examples = data.useTraining ? await listTrainingExamples().catch(() => []) : []
-    const result = await detect(image, labels, { threshold: 0.25, percentage: true })
-    const findings = selectFindings(result.flat().flatMap(({ label, score, box }) => {
+    const result = (await detect(image, data.assessHandling ? assessmentLabels : labels, { threshold: 0.25, percentage: true })).flat()
+    const findings = selectFindings(result.flatMap(({ label, score, box }) => {
       const category = categoryByLabel.get(label)
       if (!category) return []
       return [{
@@ -64,7 +73,11 @@ worker.onmessage = async ({ data }: MessageEvent<DetectRequest>) => {
       if (label === backgroundLabel) return []
       return [{ ...finding, features, category: label ?? finding.category, learned: Boolean(label && label !== finding.category) }]
     }))
-    send({ type: 'result', findings: classified.flat().map((finding, index) => ({ ...finding, id: index + 1 })) })
+    // Local category feedback must not suppress a safety signal from the image model.
+    const imageAssessment = result.some(({ label }) => hazardLabels.has(label)) ? 'hazard'
+      : result.some(({ label }) => bulkyLabels.has(label)) ? 'bulky'
+      : findings.length >= 8 ? 'many' : findings.length ? 'small' : 'uncertain'
+    send({ type: 'result', imageAssessment, findings: classified.flat().map((finding, index) => ({ ...finding, id: index + 1 })) })
   } catch (error) {
     console.error('Litter detection failed', error)
     send({ type: 'error' })

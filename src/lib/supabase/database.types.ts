@@ -12,6 +12,7 @@ export type Database = {
                     "categories": (string)[];
                     "created_at": string;
                     "current_submission_id": string | null;
+                    "handling_level": string | null;
                     "id": string;
                     "latitude": number;
                     "longitude": number;
@@ -24,6 +25,7 @@ export type Database = {
                     "categories"?: (string)[];
                     "created_at"?: string;
                     "current_submission_id"?: string | null;
+                    "handling_level"?: string | null;
                     "id": string;
                     "latitude": number;
                     "longitude": number;
@@ -35,6 +37,7 @@ export type Database = {
                     "categories"?: (string)[];
                     "created_at"?: string;
                     "current_submission_id"?: string | null;
+                    "handling_level"?: string | null;
                     "id"?: string;
                     "latitude"?: number;
                     "longitude"?: number;
@@ -227,6 +230,7 @@ export type Database = {
             };
             "cleanup_map": {
                 Row: {
+                    "handling_level": string | null;
                     "id": string;
                     "latitude": number;
                     "longitude": number;
@@ -234,12 +238,14 @@ export type Database = {
                 };
                 ComputedFields: never;
                 Insert: {
+                    "handling_level"?: string | null;
                     "id"?: string | null;
                     "latitude"?: number | null;
                     "longitude"?: number | null;
                     "status"?: Database["public"]['Enums']["cleanup_status"] | null;
                 };
                 Update: {
+                    "handling_level"?: string | null;
                     "id"?: string | null;
                     "latitude"?: number | null;
                     "longitude"?: number | null;
@@ -271,6 +277,7 @@ export type Database = {
                     "categories": (string)[];
                     "created_at": string;
                     "current_submission_id": string | null;
+                    "handling_level": string | null;
                     "id": string;
                     "latitude": number;
                     "longitude": number;
@@ -288,8 +295,10 @@ export type Database = {
                 Args: {
                     "p_categories": (string)[];
                     "p_id": string;
+                    "p_image_assessment"?: string;
                     "p_latitude": number;
                     "p_longitude": number;
+                    "p_observation"?: string;
                 };
                 Returns: string;
             };

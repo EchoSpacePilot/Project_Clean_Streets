@@ -4,14 +4,17 @@ import { categories, type Category, type DetectResponse } from './detection'
 import { preparePhoto } from './photo'
 import { backgroundLabel, type TrainingLabel } from './training'
 import { saveTrainingExamples } from './trainingStore'
+import type { ImageAssessment } from '../cleanups/assessment'
 
 
 type Photo = { name: string; url: string }
 type Analysis = DetectResponse | { type: 'idle' | 'preparing' | 'invalid' }
 
-export default function LitterDetection({ file, onCategoriesChange }: {
+export default function LitterDetection({ file, onCategoriesChange, autoAnalyze = false, onImageAssessment }: {
   file?: File
   onCategoriesChange?: (categories: Category[]) => void
+  autoAnalyze?: boolean
+  onImageAssessment?: (assessment: ImageAssessment | undefined) => void
 }) {
   const [photo, setPhoto] = useState<Photo>()
   const [analysis, setAnalysis] = useState<Analysis>({ type: 'idle' })
@@ -21,6 +24,8 @@ export default function LitterDetection({ file, onCategoriesChange }: {
   const [savingTraining, setSavingTraining] = useState(false)
   const [trainingStatus, setTrainingStatus] = useState('')
   const worker = useRef<Worker | undefined>(undefined)
+  const active = useRef(true)
+  const started = useRef(false)
   const input = useRef<HTMLInputElement>(null)
   const findings = useMemo(() => analysis.type === 'result' ? analysis.findings.flatMap((finding) => {
     const correction = corrections[finding.id]
@@ -34,7 +39,10 @@ export default function LitterDetection({ file, onCategoriesChange }: {
     return () => { if (photo) URL.revokeObjectURL(photo.url) }
   }, [photo])
 
-  useEffect(() => () => worker.current?.terminate(), [])
+  useEffect(() => {
+    active.current = true
+    return () => { active.current = false; worker.current?.terminate(); worker.current = undefined }
+  }, [])
 
   useEffect(() => {
     if (file) setPhoto({ name: file.name, url: URL.createObjectURL(file) })
@@ -45,6 +53,19 @@ export default function LitterDetection({ file, onCategoriesChange }: {
       onCategoriesChange?.([...new Set(findings.map(({ category }) => category))])
     }
   }, [analysis.type, findings, onCategoriesChange])
+
+  useEffect(() => {
+    const assessment = analysis.type === 'result' ? analysis.imageAssessment
+      : analysis.type === 'invalid' || analysis.type === 'error' ? 'uncertain' : undefined
+    onImageAssessment?.(assessment)
+  }, [analysis, onImageAssessment])
+
+  useEffect(() => {
+    if (autoAnalyze && photo && !started.current) {
+      started.current = true
+      void analyze()
+    }
+  }, [autoAnalyze, photo])
 
   function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -70,6 +91,7 @@ export default function LitterDetection({ file, onCategoriesChange }: {
       setAnalysis({ type: 'invalid' })
       return
     }
+    if (!active.current) return
     try {
       if (!worker.current) {
         const detector = new Worker(new URL('./detection.worker.ts', import.meta.url), { type: 'module' })
@@ -81,7 +103,7 @@ export default function LitterDetection({ file, onCategoriesChange }: {
         }
         worker.current = detector
       }
-      worker.current.postMessage({ ...request, useTraining }, [request.pixels])
+      worker.current.postMessage({ ...request, useTraining, assessHandling: Boolean(onImageAssessment) }, [request.pixels])
     } catch {
       setAnalysis({ type: 'error' })
     }
@@ -111,7 +133,7 @@ export default function LitterDetection({ file, onCategoriesChange }: {
     setTrainingStatus('')
     try {
       await saveTrainingExamples(examples)
-      setAnalysis({ type: 'result', findings })
+      setAnalysis({ ...analysis, findings })
       setCorrections({})
       setTrainingStatus('Korrekturen gespeichert. Sie können bei ähnlichen Fundstücken die nächsten Vorschläge beeinflussen.')
     } catch {

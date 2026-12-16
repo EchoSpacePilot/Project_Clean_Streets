@@ -11,9 +11,9 @@ insert into auth.users (id, aud, role, is_sso_user, is_anonymous) values
 
 insert into public.reviewer_roles (user_id) values ('00000000-0000-4000-8000-000000000023');
 
-insert into public.cleanups (id, reporter_id, latitude, longitude, before_photo) values (
+insert into public.cleanups (id, reporter_id, latitude, longitude, before_photo, handling_level) values (
   '10000000-0000-4000-8000-000000000021', '00000000-0000-4000-8000-000000000021', 50.77, 6.08,
-  '00000000-0000-4000-8000-000000000021/before/10000000-0000-4000-8000-000000000021'
+  '00000000-0000-4000-8000-000000000021/before/10000000-0000-4000-8000-000000000021', 'individual'
 );
 
 insert into public.participations (cleanup_id, user_id) values

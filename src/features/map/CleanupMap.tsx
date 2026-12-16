@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { circleMarker, featureGroup, layerGroup, map, tileLayer, type CircleMarker, type Map as LeafletMap } from 'leaflet'
 import type { CleanupPin } from '../../lib/supabase/models'
 import { statusLabel } from '../cleanups/api'
+import { handlingLabel } from '../cleanups/assessment'
 import { aachenExampleColor, type AachenExample } from './aachenExamples'
 import 'leaflet/dist/leaflet.css'
 
@@ -74,8 +75,8 @@ export function CleanupMap({ pins, examples = noExamples, position, selected, on
       const active = pin.id === selected?.id
       const marker = circleMarker([pin.latitude, pin.longitude], {
         radius: active ? 12 : 8, color: active ? '#172d24' : '#fff', weight: active ? 3 : 2,
-        fillColor: pinColors[pin.status], fillOpacity: 1,
-      }).addTo(markers).bindTooltip(statusLabel[pin.status])
+        fillColor: pin.handling_level === 'specialist' ? '#803448' : pinColors[pin.status], fillOpacity: 1,
+      }).addTo(markers).bindTooltip(handlingLabel(pin.handling_level) ?? statusLabel[pin.status])
       if (active) selectedMarker = marker
       if (onSelect) marker.on('click', () => onSelect(pin))
     }

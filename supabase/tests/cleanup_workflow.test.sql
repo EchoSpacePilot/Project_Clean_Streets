@@ -19,14 +19,14 @@ insert into public.reviewer_roles (user_id) values
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000001', true);
-select throws_ok($$ select report_cleanup('10000000-0000-4000-8000-000000000001', 50.77, 6.08, '{}') $$,
+select throws_ok($$ select report_cleanup('10000000-0000-4000-8000-000000000001', 50.77, 6.08, '{}', 'small', 'small') $$,
   'P0001', 'Before photo is missing', 'Report requires a saved photo');
 select lives_ok($$ insert into storage.objects (bucket_id, name) values
   ('cleanup-evidence', '00000000-0000-4000-8000-000000000001/before/10000000-0000-4000-8000-000000000001') $$,
   'Reporter can stage an image in their own folder');
-select lives_ok($$ select report_cleanup('10000000-0000-4000-8000-000000000001', 50.77, 6.08, '{Glas}') $$,
+select lives_ok($$ select report_cleanup('10000000-0000-4000-8000-000000000001', 50.77, 6.08, '{Glas}', 'small', 'small') $$,
   'Signed-in reporter can create a cleanup');
-select lives_ok($$ select report_cleanup('10000000-0000-4000-8000-000000000001', 50.77, 6.08, '{Glas}') $$,
+select lives_ok($$ select report_cleanup('10000000-0000-4000-8000-000000000001', 50.77, 6.08, '{Glas}', 'small', 'small') $$,
   'Repeating a report is safe');
 select lives_ok($$ select join_cleanup('10000000-0000-4000-8000-000000000001') $$,
   'Reporter may join');
@@ -39,7 +39,7 @@ set local role anon;
 select set_config('request.jwt.claim.sub', '', true);
 select is((select count(*) from cleanup_map), 1::bigint, 'Guests can browse the public pin');
 select is((select array_agg(key order by key) from cleanup_map c cross join lateral jsonb_object_keys(to_jsonb(c)) as key),
-  array['id','latitude','longitude','status'], 'The public pin only exposes map fields');
+  array['handling_level','id','latitude','longitude','status'], 'The public pin only exposes map fields');
 select throws_ok($$ select before_photo from cleanups $$,
   '42501', 'permission denied for table cleanups', 'Guests cannot read private cleanup data');
 select is((select count(*) from storage.objects where bucket_id = 'cleanup-evidence'), 0::bigint, 'Guests cannot read private images');
