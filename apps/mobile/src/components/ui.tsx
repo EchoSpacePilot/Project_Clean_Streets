@@ -30,8 +30,8 @@ export const s = StyleSheet.create({
   },
   title: {
     color: colors.ink,
-    fontSize: 32,
-    fontFamily: type.title,
+    fontSize: 26,
+    fontFamily: type.display,
     letterSpacing: -1,
   },
   subtitle: {
@@ -64,6 +64,7 @@ export const s = StyleSheet.create({
     borderWidth: 1,
     padding: 15,
     fontSize: 16,
+    fontFamily: type.body,
     minHeight: 52,
   },
   error: {
@@ -122,7 +123,7 @@ export function Button({
         borderRadius: 15,
         paddingHorizontal: 18,
         paddingVertical: 14,
-        backgroundColor: secondary ? '#E7ECF2' : colors.ink,
+        backgroundColor: secondary ? colors.mint : colors.ink,
         alignItems: 'center',
         flexDirection: 'row',
         justifyContent: 'center',
@@ -225,11 +226,11 @@ export function PhotoPicker({
             height: 130,
             borderWidth: 1,
             borderStyle: 'dashed',
-            borderColor: '#AAB4C3',
+            borderColor: '#97BBA7',
             borderRadius: 18,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: '#EDF1F6',
+            backgroundColor: colors.mint,
           }}
         >
           <PlusIcon color={colors.ink} size={28} />

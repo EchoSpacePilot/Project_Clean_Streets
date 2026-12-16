@@ -16,15 +16,15 @@ const review = {
 export const spotStyle = {
   open: {
     icon: TrashIcon,
-    fill: colors.orange,
-    wash: '#FFECE3',
-    text: colors.orangeDark,
+    fill: colors.lime,
+    wash: '#ECFBD8',
+    text: '#316817',
   },
   in_progress: {
     icon: UsersIcon,
-    fill: '#59B5FF',
-    wash: '#E0F1FF',
-    text: '#16588E',
+    fill: '#42E1B4',
+    wash: '#D9F9EF',
+    text: '#006451',
   },
   hazard_review: {
     icon: ExclamationTriangleIcon,
@@ -36,7 +36,7 @@ export const spotStyle = {
   needs_info: review,
   approved: {
     icon: CheckIcon,
-    fill: '#44D6A4',
+    fill: '#78DB7A',
     wash: '#DDF7ED',
     text: '#086448',
   },
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: 18,
     height: 6,
-    backgroundColor: 'rgba(16,31,53,0.24)',
+    backgroundColor: 'rgba(7,58,43,0.24)',
     borderRadius: 9,
   },
   drop: {
@@ -92,6 +92,6 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '45deg' }],
     borderWidth: 3,
     borderColor: 'white',
-    boxShadow: '2px 2px 5px rgba(16,31,53,0.35)',
+    boxShadow: '2px 2px 5px rgba(7,58,43,0.35)',
   },
 });

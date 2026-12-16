@@ -53,10 +53,7 @@ export default function TabLayout() {
             tabBarIcon: ({ focused }) => {
               const Icon = focused ? active : inactive;
               return (
-                <Icon
-                  size={25}
-                  color={focused ? colors.orange : colors.muted}
-                />
+                <Icon size={25} color={focused ? colors.green : colors.muted} />
               );
             },
           }}

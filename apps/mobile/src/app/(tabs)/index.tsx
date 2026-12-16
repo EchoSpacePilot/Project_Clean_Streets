@@ -12,7 +12,6 @@ import {
 } from 'react-native';
 import * as Location from 'expo-location';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 import UserIcon from 'react-native-heroicons/solid/UserIcon';
 import ViewfinderCircleIcon from 'react-native-heroicons/outline/ViewfinderCircleIcon';
 import ArrowsPointingOutIcon from 'react-native-heroicons/outline/ArrowsPointingOutIcon';
@@ -27,17 +26,9 @@ import { useSession } from '../../lib/session';
 function Wordmark() {
   return (
     <View style={styles.brand} accessibilityLabel="Clean Streets">
-      <Svg width={31} height={30} viewBox="0 0 32 30">
-        <Path
-          fill={colors.orange}
-          d="M1 22 8 8h5L6 22zm8 0L16 8h5l-7 14zm8 0 4-8h5l-4 8z"
-        />
-        <Path
-          fill="white"
-          d="M26 1c.9 4.2 1.8 5.2 6 6-4.2.9-5.1 1.8-6 6-.9-4.2-1.8-5.1-6-6 4.2-.8 5.1-1.8 6-6Z"
-        />
-      </Svg>
-      <Text style={styles.brandText}>cleanstreets</Text>
+      <Text style={styles.brandText}>
+        <Text style={{ color: colors.lime }}>clean</Text>streets
+      </Text>
     </View>
   );
 }
@@ -243,7 +234,7 @@ export default function Discover() {
   );
 }
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#E9EBED', overflow: 'hidden' },
+  screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   topBar: {
     position: 'absolute',
     left: 16,
@@ -256,18 +247,16 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     height: 46,
     backgroundColor: colors.ink,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: 12,
-    paddingRight: 17,
-    gap: 6,
+    justifyContent: 'center',
+    paddingHorizontal: 17,
     boxShadow: shadow,
   },
   brandText: {
     fontFamily: type.logo,
     color: 'white',
-    fontSize: 21,
-    letterSpacing: -1.35,
+    fontSize: 20,
+    letterSpacing: -0.85,
+    transform: [{ skewX: '-7deg' }],
   },
   initial: { fontFamily: type.title, fontSize: 19, color: colors.ink },
   circle: {
@@ -312,7 +301,7 @@ const styles = StyleSheet.create({
     fontFamily: type.title,
     paddingHorizontal: 6,
     paddingVertical: 3,
-    backgroundColor: '#E5EAF0',
+    backgroundColor: colors.mint,
   },
   credit: {
     fontSize: 11,

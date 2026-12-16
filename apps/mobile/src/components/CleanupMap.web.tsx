@@ -12,6 +12,7 @@ import {
 import { View, StyleSheet } from 'react-native';
 import { statusLabels, type Cleanup } from '@clean-streets/contracts';
 import { aachen, type MapProps, type Point } from './mapTypes';
+import { colors } from './identity';
 import { SpotSymbol } from './SpotSymbol';
 import 'leaflet/dist/leaflet.css';
 import './map.css';
@@ -139,7 +140,7 @@ export default function CleanupMap(props: MapProps) {
               interactive={false}
               pathOptions={{
                 color: 'white',
-                fillColor: '#101F35',
+                fillColor: colors.ink,
                 weight: 3,
                 fillOpacity: 1,
               }}

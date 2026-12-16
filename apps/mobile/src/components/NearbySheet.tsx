@@ -16,14 +16,17 @@ import ChevronDownIcon from 'react-native-heroicons/outline/ChevronDownIcon';
 import ChevronUpIcon from 'react-native-heroicons/outline/ChevronUpIcon';
 import ChevronRightIcon from 'react-native-heroicons/outline/ChevronRightIcon';
 import UsersIcon from 'react-native-heroicons/outline/UsersIcon';
-import CameraIcon from 'react-native-heroicons/solid/CameraIcon';
 import { statusLabels, type Cleanup } from '@clean-streets/contracts';
 import { colors, type } from './identity';
+import { ReportButton, reportHeight } from './ReportButton';
 import { SpotSymbol, spotStyle } from './SpotSymbol';
 
 type Position = 'closed' | 'peek' | 'open';
-const closedHeight = 144;
-const peekHeight = 250;
+const headerHeight = 68;
+const footerTop = 8;
+const footerBottom = 14;
+const closedHeight = headerHeight + footerTop + reportHeight + footerBottom;
+const peekHeight = closedHeight + 106;
 const barHeight = 112;
 
 // Keep the map's visible area and the sheet's resting height in sync.
@@ -69,7 +72,7 @@ function Place({
   compact: boolean;
   select: (id: string) => void;
 }) {
-  const { text, fill } = spotStyle[item.status];
+  const { text } = spotStyle[item.status];
   return (
     <Pressable
       onPress={() => select(item.id)}
@@ -80,7 +83,7 @@ function Place({
       <View style={styles.info}>
         <View style={styles.meta}>
           <View style={styles.status}>
-            <View style={[styles.dot, { backgroundColor: fill }]} />
+            <View style={[styles.dot, { backgroundColor: text }]} />
             <Text style={[styles.caption, { color: text }]}>
               {statusLabels[item.status]}
             </Text>
@@ -228,7 +231,13 @@ export default function NearbySheet({
             }}
             style={styles.heading}
           >
-            <Text style={styles.headingText}>In deiner Nähe</Text>
+            <Text
+              style={[styles.headingText, width < 360 && { fontSize: 17 }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
+              In deiner Nähe
+            </Text>
             <Text style={styles.count}>{items.length}</Text>
           </Pressable>
           <View pointerEvents="none" style={styles.handle} />
@@ -290,17 +299,7 @@ export default function NearbySheet({
             ))}
         </View>
         <View style={styles.footer}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={onReport}
-            style={({ pressed }) => [
-              styles.report,
-              pressed && { opacity: 0.82 },
-            ]}
-          >
-            <CameraIcon color={colors.ink} size={23} />
-            <Text style={styles.reportText}>Müllstelle melden</Text>
-          </Pressable>
+          <ReportButton onPress={onReport} />
         </View>
       </View>
     </Animated.View>
@@ -319,10 +318,10 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 30,
     borderTopRightRadius: 30,
     backgroundColor: 'white',
-    boxShadow: '0px -3px 20px rgba(16,31,53,.13)',
+    boxShadow: '0px -3px 20px rgba(7,58,43,.13)',
   },
   header: {
-    height: 68,
+    height: headerHeight,
     paddingRight: 12,
     alignItems: 'center',
     flexDirection: 'row',
@@ -339,7 +338,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 4,
-    backgroundColor: '#CED4DD',
+    backgroundColor: '#B8CDBF',
   },
   heading: {
     paddingLeft: 20,
@@ -351,17 +350,17 @@ const styles = StyleSheet.create({
     gap: 9,
   },
   headingText: {
-    fontSize: 23,
-    letterSpacing: -0.9,
+    fontSize: 20,
+    letterSpacing: -0.95,
     color: colors.ink,
-    fontFamily: type.title,
+    fontFamily: type.display,
     flexShrink: 1,
   },
   count: {
     fontSize: 13,
     fontFamily: type.bold,
     color: colors.ink,
-    backgroundColor: '#EDF0F4',
+    backgroundColor: colors.mint,
     paddingHorizontal: 8,
     lineHeight: 23,
     borderRadius: 12,
@@ -376,7 +375,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
   },
   expand: {
-    backgroundColor: '#EDF0F4',
+    backgroundColor: colors.mint,
     width: 32,
     height: 32,
     borderRadius: 16,
@@ -426,24 +425,9 @@ const styles = StyleSheet.create({
   },
   footer: {
     paddingHorizontal: 18,
-    paddingTop: 8,
-    paddingBottom: 14,
+    paddingTop: footerTop,
+    paddingBottom: footerBottom,
     backgroundColor: 'white',
-  },
-  report: {
-    height: 54,
-    borderRadius: 18,
-    backgroundColor: colors.orange,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-    gap: 10,
-  },
-  reportText: {
-    fontFamily: type.title,
-    color: colors.ink,
-    fontSize: 17,
-    letterSpacing: -0.4,
   },
   notice: {
     color: colors.muted,

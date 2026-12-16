@@ -1,24 +1,24 @@
 .streets-map {
-  background-color: #e9ebed;
+  background-color: #eff5eb;
   isolation: isolate;
   z-index: 0;
   font: inherit;
 }
 .streets-map .leaflet-tile-pane {
-  filter: saturate(0.47) contrast(0.86) brightness(1.09);
+  filter: saturate(0.62) contrast(0.88) brightness(1.08);
 }
 .streets-map .leaflet-marker-icon:focus-visible {
-  outline: 3px solid #101f35;
+  outline: 3px solid #073a2b;
   border-radius: 50%;
 }
 .streets-map .leaflet-control-zoom {
   border: none;
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 2px 9px #101f3526;
+  box-shadow: 0 2px 9px #073a2b26;
 }
 .streets-map .leaflet-control-zoom a {
-  color: #101f35;
+  color: #073a2b;
   width: 40px;
   height: 40px;
   line-height: 40px;

@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { Linking, Share, Switch, Text, View } from 'react-native';
 import type { Progress } from '@clean-streets/contracts';
+import { type } from '../../components/identity';
 import { Button, Page, colors, s } from '../../components/ui';
 import { api, apiUrl, demoMode } from '../../lib/api';
 import { supabase, useSession } from '../../lib/session';
@@ -34,26 +35,42 @@ export default function Profile() {
       <Text style={s.title}>Dein Impact</Text>
       {!!error && <Text style={s.error}>{error}</Text>}
       <View style={[s.card, { backgroundColor: colors.ink }]}>
-        <Text style={{ color: colors.orange, fontSize: 14 }}>DEIN RANG</Text>
-        <Text style={{ color: 'white', fontSize: 29, fontWeight: '800' }}>
+        <Text
+          style={{
+            color: colors.lime,
+            fontSize: 13,
+            fontFamily: type.bold,
+            letterSpacing: 0.8,
+          }}
+        >
+          DEIN RANG
+        </Text>
+        <Text
+          style={{
+            color: 'white',
+            fontSize: 26,
+            fontFamily: type.display,
+            letterSpacing: -1,
+          }}
+        >
           {progress?.rank ?? 'Newcomer'}
         </Text>
-        <Text style={{ color: '#DFE7F5', fontSize: 16 }}>
+        <Text style={{ color: colors.mint, fontSize: 16 }}>
           {progress?.approvedParticipations ?? 0} bestätigte Teilnahmen
         </Text>
         <View
-          style={{ height: 7, borderRadius: 7, backgroundColor: '#40516A' }}
+          style={{ height: 7, borderRadius: 7, backgroundColor: '#33644E' }}
         >
           <View
             style={{
               height: 7,
               borderRadius: 7,
-              backgroundColor: colors.orange,
+              backgroundColor: colors.lime,
               width: `${Math.min(100, (progress?.approvedParticipations ?? 0) * 10)}%`,
             }}
           />
         </View>
-        <Text style={{ color: '#DFE7F5', fontSize: 14 }}>
+        <Text style={{ color: colors.mint, fontSize: 14 }}>
           {progress?.nextRank
             ? `Noch ${progress.remaining} bis ${progress.nextRank}`
             : 'Du machst Aachen ein Stück sauberer.'}
