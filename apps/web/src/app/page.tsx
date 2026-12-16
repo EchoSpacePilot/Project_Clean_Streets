@@ -206,7 +206,7 @@ export default function ReviewPage() {
             >
               <option value="reviewer">Unabhängige Prüfung</option>
               <option value="yassir">Yassir</option>
-              <option value="yannick">Yannick</option>
+              <option value="yannick">Jannik</option>
               <option value="guest">Gast</option>
             </select>
           </label>

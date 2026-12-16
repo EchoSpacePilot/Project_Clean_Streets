@@ -19,7 +19,7 @@ Die mobile Web-Vorschau läuft auf Port 8081, Next.js auf 3000 und der Modell-Se
 
 ## Demo-Modus
 
-Die Voreinstellung benötigt keine externen Konten und keinen Docker-Daemon. Die Testidentitäten Yassir, Yannick und unabhängige Prüfung sind ausschließlich eine lokale UI-/API-Vorschau. Beim API-Neustart werden die Beispieldaten zurückgesetzt. Die Daten sind kein Ersatz für Supabase und keine Produktionsauthentifizierung.
+Die Voreinstellung benötigt keine externen Konten und keinen Docker-Daemon. Die Testidentitäten Yassir, Jannik und unabhängige Prüfung sind ausschließlich eine lokale UI-/API-Vorschau. Beim API-Neustart werden die Beispieldaten zurückgesetzt. Die Daten sind kein Ersatz für Supabase und keine Produktionsauthentifizierung.
 
 Im Profil der mobilen App ein Testkonto auswählen. Den Reviewer separat auf Port 3000 öffnen. So kann der komplette Ablauf mit getrennten Testidentitäten geübt werden. Vorhandene Beispielmeldungen sind offen; neue Meldungen bleiben ohne Modell zunächst in Sicherheitsprüfung und können von der unabhängigen Prüfung freigegeben werden.
 
@@ -57,7 +57,7 @@ Die UUID stammt aus der lokalen Auth-Benutzerliste. Reporter und Teilnehmende k�
 
 ## Eigene Modellgewichte
 
-Der Standard `MODEL_BACKEND=unconfigured` stellt nur die Integration bereit und erfindet keine Vorhersagen. Yannick bearbeitet `services/model/app/predictor.py` und führt Training sowie Evaluation getrennt vom laufenden App-Backend aus.
+Der Standard `MODEL_BACKEND=unconfigured` stellt nur die Integration bereit und erfindet keine Vorhersagen. Jannik bearbeitet `services/model/app/predictor.py` und führt Training sowie Evaluation getrennt vom laufenden App-Backend aus.
 
 ```powershell
 uv --cache-dir .local/uv-cache sync --project services/model --extra inference
@@ -110,7 +110,7 @@ Für die spätere Veröffentlichung von API und Reviewer ist ein gemeinsames Nex
 | Modus                                               | `APP_MODE=supabase` und `NEXT_PUBLIC_APP_MODE=supabase` für beide Umgebungen. Der Demo-Modus ist lokal.                                                                                                   |
 | Supabase                                            | `NEXT_PUBLIC_SUPABASE_URL` und `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` für den Reviewer. `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` und `SUPABASE_SECRET_KEY` auf dem Server.                              |
 | Browserzugriff                                      | In `ALLOWED_ORIGINS` die exakten HTTPS-Ursprünge der jeweiligen Reviewer-Oberfläche eintragen, bei mehreren durch Komma getrennt. Für `dev` eine feste Vorschauadresse verwenden.                         |
-| Bildmodell                                          | Yannick betreibt FastAPI separat. Auf Vercel nur serverseitig `MODEL_SERVICE_URL` mit der HTTPS-Basisadresse und `MODEL_SERVICE_TOKEN` setzen. Der Hugging-Face-Token bleibt beim Modell-Service.         |
+| Bildmodell                                          | Jannik betreibt FastAPI separat. Auf Vercel nur serverseitig `MODEL_SERVICE_URL` mit der HTTPS-Basisadresse und `MODEL_SERVICE_TOKEN` setzen. Der Hugging-Face-Token bleibt beim Modell-Service.          |
 | Expo                                                | Im jeweiligen App-Build `EXPO_PUBLIC_APP_MODE=supabase`, passende öffentliche Supabase-Werte und `EXPO_PUBLIC_API_URL` mit der HTTPS-Basisadresse ohne `/api/v1` oder abschließenden Schrägstrich setzen. |
 
 Vor dem ersten Feldtest den [geplanten Direktupload](ARCHITEKTUR.md#foto-uploads-auf-vercel) mit einem 8-MiB-Foto, einem unterbrochenen Upload und einem fremden Konto prüfen. Bei der Abnahme auch eine Review-Entscheidung über die tatsächliche Vorschauadresse speichern, um die Browserfreigabe zu prüfen.

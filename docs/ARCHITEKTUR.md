@@ -108,7 +108,7 @@ Die eigentlichen Schreibregeln liegen in Postgres-RPCs, nicht nur in dieser API.
 
 ## Modellgrenze
 
-Yannick liefert das Modell hinter `POST /v1/analyze` des Python-Service. Vertrag und Beispiele stehen in `services/model/README.md`. Das Backend sendet Bildbytes, keine frei wählbare Download-URL. Dadurch wird der Modell-Service nicht zu einem allgemeinen URL-Downloader.
+Jannik liefert das Modell hinter `POST /v1/analyze` des Python-Service. Vertrag und Beispiele stehen in `services/model/README.md`. Das Backend sendet Bildbytes, keine frei wählbare Download-URL. Dadurch wird der Modell-Service nicht zu einem allgemeinen URL-Downloader.
 
 Der Standardadapter liefert ausdrücklich `inconclusive` und `source=unconfigured`. Das optionale Transformers-Screening unterstützt dokumentierte Labelnamen. Für echte Vorher-/Nachher-Bewertung ist ein getrennt evaluiertes Modell bzw. Verfahren erforderlich. Die finale Cleanup-Genehmigung bleibt im MVP menschlich.
 

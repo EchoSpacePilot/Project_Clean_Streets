@@ -13,4 +13,4 @@ Geräte / Einschränkungen:
 
 ## Review
 
-Yassir prüft die Integration und entscheidet über den Merge nach `main`. Yannick prüft Modelländerungen und deren Auswirkung auf die Anwendung.
+Yassir prüft die Integration und entscheidet über den Merge nach `main`. Jannik prüft Modelländerungen und deren Auswirkung auf die Anwendung.

@@ -1,4 +1,4 @@
-# Bildmodell – Verantwortung Yannick
+# Bildmodell – Verantwortung Jannik
 
 Der Dienst trennt das eigene Bildmodell von App und Datenbank. Gewichte liegen lokal oder in einem versionierten Hugging-Face-Modellrepository. Das App-Backend ruft Inferenz über diesen Dienst auf. Ein späterer Wechsel des Inferenzhosts verändert den Vertrag nicht.
 

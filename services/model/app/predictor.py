@@ -1,4 +1,4 @@
-"""Yannick's model boundary. The default never fabricates a prediction.
+"""Jannik's model boundary. The default never fabricates a prediction.
 
 Replace/extend this adapter with your evaluated image model. API v1 stays stable.
 Model artifacts and training photos are intentionally ignored by Git.
@@ -45,7 +45,7 @@ def predict(image: Image.Image, task: str, reference: Image.Image | None = None)
         )
     if task == "cleanup_review":
         # A single-image litter classifier does not verify a before/after change.
-        # Yannick implements paired-image assessment here after evaluation.
+        # Jannik implements paired-image assessment here after evaluation.
         return Analysis(
             task=task,
             outcome="inconclusive",

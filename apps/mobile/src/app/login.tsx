@@ -65,7 +65,7 @@ export default function Login() {
             }}
           />
           <Button
-            title="Als Yannick ausprobieren"
+            title="Als Jannik ausprobieren"
             secondary
             onPress={() => {
               setActor('yannick');

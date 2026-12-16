@@ -2,7 +2,7 @@
 
 Ein MVP für gemeinsames Müllsammeln in Aachen im FH-Aachen-Kurs _Interdisziplinäre Prototypentwicklung_.
 
-Der aktuelle Stand ist eine ausführbare Entwicklungsgrundlage mit Android-/iOS-App, lokaler Web-Vorschau, Reviewer-Oberfläche, Supabase-Migrationen und einer Schnittstelle für das eigene Bildmodell. Yannick ergänzt die echten Modellgewichte. Die native App ist noch nicht im App Store veröffentlicht.
+Der aktuelle Stand ist eine ausführbare Entwicklungsgrundlage mit Android-/iOS-App, lokaler Web-Vorschau, Reviewer-Oberfläche, Supabase-Migrationen und einer Schnittstelle für das eigene Bildmodell. Jannik ergänzt die echten Modellgewichte. Die native App ist noch nicht im App Store veröffentlicht.
 
 Der bisherige Vite-Prototyp liegt in [prototypes/browser](prototypes/browser/README.md). Er hat eigene Startbefehle und ein eigenes Supabase-Schema. Die App aus `apps/mobile` und der Vite-Prototyp benötigen getrennte Datenbanken.
 
@@ -69,7 +69,7 @@ Volle Behälter oder problematische Fundstellen können weiterhin über den [Aac
 | Person        | Hauptverantwortung                                                                                                    |
 | ------------- | --------------------------------------------------------------------------------------------------------------------- |
 | **Yassir**    | Mobile UI, Next.js-API, Supabase-Integration, lokale Umgebung, Review der Integration und Merge nach `main`           |
-| **Yannick**   | Datensatz, Training / Fine-Tuning, Modellevaluation, Python-Adapter und versionierte Modellartefakte auf Hugging Face |
+| **Jannik**   | Datensatz, Training / Fine-Tuning, Modellevaluation, Python-Adapter und versionierte Modellartefakte auf Hugging Face |
 | **Gemeinsam** | API-Vertrag, Datenschutz der Trainingsbilder, Gerätests und Abnahme des vollständigen Ablaufs                         |
 
 Konkrete Arbeitspakete stehen in [docs/AUFGABEN.md](docs/AUFGABEN.md). [CONTRIBUTING.md](CONTRIBUTING.md) enthält den Entwicklungsablauf. Es wird nur nach `dev` gepusht; Yassir prüft und merged nach `main`.
@@ -91,7 +91,7 @@ Die Datenbanktests verwenden eingebettetes PostgreSQL (PGlite) mit nachgebildete
 
 - [Architektur und Datenfluss](docs/ARCHITEKTUR.md)
 - [Lokale Umgebung, Supabase und Gerätests](docs/ENTWICKLUNG.md)
-- [Aufgaben für Yassir und Yannick](docs/AUFGABEN.md)
+- [Aufgaben für Yassir und Jannik](docs/AUFGABEN.md)
 - [Prüfstand und offene Abnahme](docs/VERIFIKATION.md)
 - [Modellvertrag und Evaluation](services/model/README.md)
 

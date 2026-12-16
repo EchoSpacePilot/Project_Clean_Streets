@@ -120,7 +120,7 @@ export default function Profile() {
           {[
             ['guest', 'Gast'],
             ['yassir', 'Yassir'],
-            ['yannick', 'Yannick'],
+            ['yannick', 'Jannik'],
           ].map(([value, name]) => (
             <Button
               key={value}

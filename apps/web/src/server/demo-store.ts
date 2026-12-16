@@ -27,7 +27,7 @@ export const demoUsers: Record<string, Viewer> = {
   },
   yannick: {
     id: '00000000-0000-4000-8000-000000000002',
-    displayName: 'Yannick',
+    displayName: 'Jannik',
     reviewer: false,
     leaderboardOptIn: true,
   },

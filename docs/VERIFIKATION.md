@@ -17,7 +17,7 @@ Der HTTP-Test prüft privaten Bildzugriff, fehlendes Modell, Sicherheitsfreigabe
 
 - Vollständiges Supabase mit Auth, tatsächlichem Storage und getrennten Datenbankverbindungen: Docker ist auf diesem Rechner nicht installiert. PGlite bildet die Supabase-Hilfsschemas nach und serialisiert Abfragen; echte gleichzeitige Transaktionen sind damit nicht abgenommen.
 - Zwei reale Smartphones, Kamera, Standortverweigerung, WLAN-Verbindung und private Fotos mit getrennten Supabase-Konten.
-- Yannicks Datensatz, Training, Modellgewichte, Evaluation und Festlegung der Schwellenwerte. Der Standarddienst liefert ausdrücklich „unklar“; `/ready` antwortet ohne Modell mit 503.
+- Janniks Datensatz, Training, Modellgewichte, Evaluation und Festlegung der Schwellenwerte. Der Standarddienst liefert ausdrücklich „unklar“; `/ready` antwortet ohne Modell mit 503.
 - Signierte Android-/iOS-App, Store-Konten und Hosting. Ein Bundle-Export ist kein installierbares App-Paket.
 
 Der Expo-Web-Export meldet Warnungen zu Leaflet-CSS-Bilddateien. Die aktuelle Karte verwendet Kreismarker und keine betroffenen Standardmarker oder Ebenenauswahl. Der Python-Testclient meldet eine Deprecation-Warnung zu `httpx`; alle Tests laufen erfolgreich.
