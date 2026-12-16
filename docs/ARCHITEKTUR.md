@@ -7,8 +7,10 @@ Stand: Entwicklungsgrundlage, Dezember 2026. Diese Architektur folgt der vereinb
 ```mermaid
 flowchart LR
   Phone["Android / iOS: Expo + React Native + TypeScript"]
-  Review["Reviewer: Next.js + React"]
-  API["Next.js API: Sitzung und Eingaben prüfen"]
+  subgraph Web["apps/web · lokal, später auf Vercel"]
+    Review["Reviewer: Next.js + React"]
+    API["Next.js API: Sitzung und Eingaben prüfen"]
+  end
   Auth["Supabase Auth"]
   DB["Postgres: RLS und transaktionale RPCs"]
   Photos["Supabase Storage: privater evidence-Bucket"]
@@ -20,11 +22,20 @@ flowchart LR
   Review --> API
   API --> DB
   API --> Photos
+  Phone -. geplanter Direktupload .-> Photos
   API -->|Bildbytes und Service-Token| ML
   HF -. fixierte Revision .-> ML
 ```
 
 Das native UI und der Reviewer teilen Domain-Typen und Validierung, aber keine Bildschirmkomponenten. Native Ansichten verwenden React-Native-Komponenten. Die Browser-Vorschau ist ein Entwicklungswerkzeug. Next.js stellt die Desktop-Prüfung und die API bereit; es wird nicht in die Smartphone-App eingebettet.
+
+## Foto-Uploads auf Vercel
+
+Aktuell sendet die App Fotos bis 8 MiB an `POST /api/v1/uploads`. Das überschreitet bei großen Bildern das [Standardlimit von 4,5 MB für Anfragen an Vercel Functions](https://vercel.com/docs/functions/limitations#request-body-size). Für die [Veröffentlichung](ENTWICKLUNG.md#vercel) ist daher folgender Ablauf geplant.
+
+1. Die angemeldete App lädt ein Foto direkt in den privaten Supabase-Bucket `evidence` hoch. Die Storage-Regeln beschränken den Schreibzugriff auf den eigenen Benutzerpfad.
+2. Nach erfolgreichem Upload schickt die App den Objektpfad mit der Meldung oder dem Nachweis an die API. Bei einem Abbruch bleibt die Einreichung wiederholbar.
+3. Die API prüft mit der Benutzersitzung Zugriff, Dateigröße und Bildformat. Die Datenbank prüft Eigentümerpfad und Existenz vor dem Statuswechsel. Der Modell-Service erhält die Bilder weiterhin nur vom Backend.
 
 ## Komponenten
 

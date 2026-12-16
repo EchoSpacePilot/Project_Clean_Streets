@@ -37,7 +37,7 @@ Die vom Expo-Terminal ausgegebene Adresse mit Expo Go auf einem kompatiblen Andr
 | Bereich                            | Technologie                                           | Verzeichnis              |
 | ---------------------------------- | ----------------------------------------------------- | ------------------------ |
 | Android / iOS                      | React Native, Expo Router, TypeScript                 | `apps/mobile`            |
-| Review und API                     | Next.js, React, TypeScript                            | `apps/web`               |
+| Review und API                     | Next.js, React, TypeScript, später auf Vercel         | `apps/web`               |
 | Gemeinsame Schnittstellen          | TypeScript und Zod                                    | `packages/contracts`     |
 | Anmeldung, Daten und private Fotos | Supabase Auth, Postgres, Storage                      | `supabase`               |
 | Eigenes Bildmodell                 | Python, FastAPI; optional Transformers / Hugging Face | `services/model`         |
@@ -45,6 +45,8 @@ Die vom Expo-Terminal ausgegebene Adresse mit Expo Go auf einem kompatiblen Andr
 | Native Karte                       | react-native-maps                                     | mobile native Komponente |
 
 Die API greift mit der Sitzung des angemeldeten Benutzers auf Supabase zu. Die Datenbank erzwingt Teilnahme-, Nachweis- und Review-Regeln. Der Python-Service verarbeitet Bilder ausschließlich über die geschützte Backend-Schnittstelle. Modellhinweise können keine Sammlung genehmigen.
+
+Für die [spätere Veröffentlichung auf Vercel](docs/ENTWICKLUNG.md#vercel) sind Vorschauen aus `dev` und der Produktivbetrieb aus `main` nach Yassirs Review vorgesehen. Die Android- und iOS-App bauen wir separat mit Expo.
 
 ## MVP-Ablauf
 

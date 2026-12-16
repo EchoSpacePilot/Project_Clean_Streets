@@ -28,6 +28,12 @@ Ziel: Ein kleiner, prüfbarer MVP. Yassir arbeitet hauptsächlich an Oberfläche
 - Tests für Domainregeln, SQL-Rechte und die Modellschnittstelle.
 - CI-Vorlage, Umgebungsbeispiele und reproduzierbare Lockfiles.
 
+## Spätere Veröffentlichung auf Vercel
+
+- **Yassir** setzt den [privaten Direktupload](ARCHITEKTUR.md#foto-uploads-auf-vercel) um und richtet nach dem Review die [Vercel-Umgebungen](ENTWICKLUNG.md#vercel) für `apps/web` ein.
+- **Yannick** stellt den Modell-Service über HTTPS bereit und prüft die Modellrevision und die Authentifizierung der API.
+- **Beide** testen auf `dev` mit getrennten Konten einen vollständigen Ablauf vom Foto bis zur unabhängigen Bestätigung.
+
 ## Übergabe
 
 Yannick liefert das Modell, eine unveränderliche Modellrevision, unterstützte Aufgaben, Labels und einen Evaluationsbericht. Yassir integriert den vereinbarten API-Vertrag. Vertragsänderungen werden zuerst in `packages/contracts` und `services/model/app/contracts.py` gemeinsam abgestimmt.

@@ -96,4 +96,21 @@ Die SQL-Tests prüfen die echten Migrationen in PGlite. Auth- und Storage-Schema
 
 Die Expo-Konfiguration enthält Entwicklungs-, Vorschau- und Produktionsprofile. App-IDs sind vorläufige Projektkennungen und werden vor dem ersten Store-Build mit den Teamkonten abgestimmt. Native Android-Karten können für eigene Builds einen Google-Maps-Key benötigen. iOS-/Android-Signierung und Store-Konten sind nicht eingerichtet.
 
-AWS Amplify bleibt eine vorgesehene spätere Hosting-Option für Next.js. Der Python-Service benötigt einen eigenen Inferenzhost oder ein geeignetes Hugging-Face-Deployment. Die aktuelle Aufgabe richtet ausschließlich localhost ein und veröffentlicht keine App oder Website.
+### Vercel
+
+Für die spätere Veröffentlichung von API und Reviewer ist ein gemeinsames Next.js-Projekt auf Vercel vorgesehen. Die lokale Entwicklung funktioniert ohne Vercel-Konto.
+
+**Erster Start.** Vercel behandelt das [erste Deployment eines neuen Projekts](https://vercel.com/docs/deployments/environments#first-deployment) auch von einem anderen Branch aus als Produktion. Deshalb zuerst den geprüften Stand von `apps/web` durch Yassir nach `main` übernehmen und den ersten Import mit diesem Stand durchführen. Danach dient `dev` für Vorschauen und `main` für Produktion.
+
+| Einstellung                                         | Geplanter Wert                                                                                                                                                                                            |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Root Directory](https://vercel.com/docs/monorepos) | `apps/web` mit Zugriff auf `packages/contracts`, `tsconfig.base.json` und das gemeinsame Lockfile im Repository                                                                                           |
+| Framework und Build                                 | Next.js, Node.js 24, `npm run build` in `apps/web`. Lokal entspricht das `npm run build:web` im Repository-Root.                                                                                          |
+| Preview und Production                              | Jeweils eigene Supabase-Zugangsdaten und Datenbestände. Die Migrationen vor Nutzung der API auf die jeweilige Datenbank anwenden.                                                                         |
+| Modus                                               | `APP_MODE=supabase` und `NEXT_PUBLIC_APP_MODE=supabase` für beide Umgebungen. Der Demo-Modus ist lokal.                                                                                                   |
+| Supabase                                            | `NEXT_PUBLIC_SUPABASE_URL` und `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` für den Reviewer. `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` und `SUPABASE_SECRET_KEY` auf dem Server.                              |
+| Browserzugriff                                      | In `ALLOWED_ORIGINS` die exakten HTTPS-Ursprünge der jeweiligen Reviewer-Oberfläche eintragen, bei mehreren durch Komma getrennt. Für `dev` eine feste Vorschauadresse verwenden.                         |
+| Bildmodell                                          | Yannick betreibt FastAPI separat. Auf Vercel nur serverseitig `MODEL_SERVICE_URL` mit der HTTPS-Basisadresse und `MODEL_SERVICE_TOKEN` setzen. Der Hugging-Face-Token bleibt beim Modell-Service.         |
+| Expo                                                | Im jeweiligen App-Build `EXPO_PUBLIC_APP_MODE=supabase`, passende öffentliche Supabase-Werte und `EXPO_PUBLIC_API_URL` mit der HTTPS-Basisadresse ohne `/api/v1` oder abschließenden Schrägstrich setzen. |
+
+Vor dem ersten Feldtest den [geplanten Direktupload](ARCHITEKTUR.md#foto-uploads-auf-vercel) mit einem 8-MiB-Foto, einem unterbrochenen Upload und einem fremden Konto prüfen. Bei der Abnahme auch eine Review-Entscheidung über die tatsächliche Vorschauadresse speichern, um die Browserfreigabe zu prüfen.
